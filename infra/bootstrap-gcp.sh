@@ -27,7 +27,7 @@ REGION="${REGION:-europe-west3}"
 
 # Budget in EUR. The alert thresholds below are fractions of this amount, and
 # the 100% threshold is what the kill switch will act on in task 0.6.
-BUDGET_EUR="${BUDGET_EUR:-30}"
+BUDGET_EUR="${BUDGET_EUR:-100}"
 
 REPOSITORY="${REPOSITORY:-agnte}"
 RUNTIME_SA="agnte-runtime"
@@ -308,11 +308,11 @@ else
     --display-name="${BUDGET_NAME}" \
     --budget-amount="${BUDGET_EUR}EUR" \
     --filter-projects="projects/$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')" \
-    --threshold-rule=percent=0.17 \
-    --threshold-rule=percent=0.34 \
-    --threshold-rule=percent=0.67 \
+    --threshold-rule=percent=0.1 \
+    --threshold-rule=percent=0.25 \
+    --threshold-rule=percent=0.5 \
     --threshold-rule=percent=1.0
-  note "Created: EUR ${BUDGET_EUR} with alerts at ~5 / ~10 / ~20 / ${BUDGET_EUR} EUR."
+  note "Created: EUR ${BUDGET_EUR} with alerts at 10% / 25% / 50% / 100%."
 fi
 
 # ----------------------------------------------------------------------------
