@@ -212,7 +212,7 @@ The form has one rounded box per field, with the name inside it:
 
 | Field | Notes |
 |---|---|
-| **Attachments** (at the top of the form) | **Photo library**, **Take a photo or video** (opens the camera on a phone) and **Choose files** — one tap each, no second menu. Photos are shrunk automatically; videos, voice notes and files go up as they are. Chips and thumbnails show what is attached; they sit in **one strip that scrolls sideways**, with voice notes, videos and files shown as tiles with their names. Remove one with its ✕. |
+| **Attachments** (at the top of the form) | **Photo library** (photos *and* videos), **Take a photo or video** (opens the camera on a phone) and **Choose files** — one tap each, no second menu. Photos are shrunk automatically; videos, voice notes and files go up as they are, and a video may be up to 50 MB (a minute of phone video is often more than that, and is refused with the size in the message). **On an iPhone, any of the three icons first shows Apple's own three-choice sheet** (Photo Library, Take Photo or Video, Choose Files) — a web page cannot skip it; the native app will. Chips and thumbnails show what is attached; they sit in **one strip that scrolls sideways**, with voice notes, videos and files shown as tiles with their names. Remove one with its ✕. |
 | **What happened** | The note, below the attachments. Up to 20,000 characters. The box grows with what you write. |
 | **Where** | A place, up to 200 characters. If place suggestions are switched on, they appear as you type. |
 | **Starts / Ends** + times | A date and an **optional** time for each end. Leave the time empty for a whole day. If the start has a time, the end needs one too. A time needs a date. |

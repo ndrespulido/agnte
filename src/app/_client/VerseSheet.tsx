@@ -652,7 +652,9 @@ export function VerseSheet({
             <label className="attach-button" title={s.composerBar.library}>
               <input
                 type="file"
-                accept="image/*"
+                // Photos *and* videos. `image/*` alone left videos greyed out in
+                // the picker, so the library icon could not pick one at all.
+                accept="image/*,video/*"
                 multiple
                 aria-label={s.composerBar.library}
                 onChange={(event) => {
