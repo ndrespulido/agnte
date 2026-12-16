@@ -1445,6 +1445,15 @@ sheet may flex-shrink — the cause of the overflow, since the sheet is a
 capped-height flex column and squeezed the note's box to one row while its text
 kept its height. A chevron closes the editor and the read-only detail.
 
+**The bar is a growing textarea.** It sizes to its content (capped at a third
+of the screen, then scrolls inside), and publishes its height as
+`--composer-height` so the timeline pads its bottom to match. Enter sends only
+on a keyboard (`enterSends`): on a touch device it breaks the line, and never
+while an input method is composing. The bar and its card are now solid rather
+than glass — over a tall bar the timeline showing through was unreadable —
+which departs from the glass direction for this one surface. Line breaks
+survive in `typedText` and its bubble; the parsed note is one paragraph.
+
 Not built: **transcription of voice notes** (decided, but it is the second
 metered dependency and needs a provider, a key and the daily cap of §12.5
 before any code), stripping metadata from non-image files on erasure, video

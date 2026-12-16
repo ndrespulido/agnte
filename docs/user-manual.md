@@ -183,8 +183,18 @@ Each attachment appears as a chip above the bar and uploads while you keep
 typing. **The send button waits until uploads finish.** Remove a chip with its
 ×. A refused file's chip shows why.
 
+### Writing more than one line
+The bar **grows as you write**, up to about a third of the screen, then scrolls
+inside itself — so what you have already written stays in view.
+- **Computer:** **Enter** sends, **Shift+Enter** starts a new line.
+- **Phone:** the keyboard's **Enter** starts a new line; send with the round
+  arrow button.
+
+Line breaks are kept in the text bubble shown on the timeline. The note itself
+is read as one paragraph, because the grammar reads words, not lines.
+
 ### Send
-Press the round arrow button (or Enter). The bar clears and the verse appears
+Press the round arrow button (or Enter on a computer). The bar clears and the verse appears
 on the timeline.
 
 ### The plus: continue in the form

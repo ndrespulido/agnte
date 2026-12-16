@@ -97,6 +97,28 @@ export function dateLine(composed: Composed, now: Date, s: Strings): string | nu
     : `${start} — ${label(composed.eventEnd, composed.eventPrecision)}`;
 }
 
+/**
+ * Whether Enter sends, or writes a new line.
+ *
+ * The bar is a multi-line box, so Enter has two jobs. On a keyboard it sends
+ * and Shift+Enter breaks the line — the chat convention. On a phone the
+ * on-screen Enter key is the only way to break a line (there is no Shift to
+ * hold), and the send button is right there, so it breaks the line.
+ *
+ * Never while an input method is composing: for Chinese, Japanese and Korean
+ * the Enter that confirms a candidate must not also send the message.
+ */
+export function enterSends(event: {
+  key: string;
+  shiftKey: boolean;
+  isComposing: boolean;
+  touchFirst: boolean;
+}): boolean {
+  return (
+    event.key === 'Enter' && !event.shiftKey && !event.isComposing && !event.touchFirst
+  );
+}
+
 /** What the form holds, in the shape the bar's grammar can say. */
 export interface DraftFields {
   xp: string;

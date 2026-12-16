@@ -4,6 +4,7 @@ import type { TagView } from '@/app/_client/api';
 import {
   dateLine,
   draftToText,
+  enterSends,
   resolveTags,
   verseFrom,
   type DraftFields,
@@ -169,5 +170,35 @@ describe('draftToText', () => {
     const result = say({ xp: 'one\n\ntwo', tags: ['a'] });
     expect(result.text).toBe('one two .a');
     expect(result.lossless).toBe(true);
+  });
+});
+
+describe('enterSends', () => {
+  const press = (over: Partial<Parameters<typeof enterSends>[0]> = {}) =>
+    enterSends({
+      key: 'Enter',
+      shiftKey: false,
+      isComposing: false,
+      touchFirst: false,
+      ...over,
+    });
+
+  it('sends on a keyboard, and breaks the line with Shift', () => {
+    expect(press()).toBe(true);
+    expect(press({ shiftKey: true })).toBe(false);
+  });
+
+  it('breaks the line on a phone, where the send button is on screen', () => {
+    expect(press({ touchFirst: true })).toBe(false);
+  });
+
+  it('does not send the Enter that confirms an input-method candidate', () => {
+    // Pinyin, kana, hangul: the same key selects the word.
+    expect(press({ isComposing: true })).toBe(false);
+  });
+
+  it('ignores every other key', () => {
+    expect(press({ key: 'a' })).toBe(false);
+    expect(press({ key: 'Tab' })).toBe(false);
   });
 });

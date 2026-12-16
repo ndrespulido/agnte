@@ -177,8 +177,11 @@ a {
   /* Clears the sticky header, and leaves room at the bottom for the add button
      so the last verse is never underneath it. */
   padding: calc(var(--space-xxxl) + var(--space-xl)) var(--space-lg)
-    calc(var(--size-add-button) + var(--space-xxl));
-  /* ^ the composer bar is no taller than the button it replaced. */
+    max(
+      calc(var(--size-add-button) + var(--space-xxl)),
+      calc(var(--composer-height, 0px) + var(--space-lg))
+    );
+  /* ^ the composer reports its own height, which grows with what is typed. */
 }
 
 /*
@@ -706,10 +709,11 @@ button.tag:focus-visible {
   bottom: 0;
   z-index: var(--z-add-button);
 
-  background: var(--color-glass);
-  backdrop-filter: blur(var(--blur-glass));
-  -webkit-backdrop-filter: blur(var(--blur-glass));
-  border-top: var(--hairline) solid var(--color-glass-edge);
+  /* Solid, not glass. A one-line bar could be frosted; this one grows to a
+     third of the screen and carries a card of text, and the timeline showing
+     through made both hard to read. */
+  background: var(--color-paper);
+  border-top: var(--hairline) solid var(--color-rule);
   /* The home indicator on a phone with no button. */
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
@@ -723,7 +727,8 @@ button.tag:focus-visible {
 
 .composer-bar {
   display: flex;
-  align-items: center;
+  /* Plus and send stay level with the line being written. */
+  align-items: flex-end;
   gap: var(--space-sm);
 }
 
@@ -736,14 +741,17 @@ button.tag:focus-visible {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
+  /* Bottom, so attach and record stay by the line being written as the
+     box grows upwards. */
+  align-items: flex-end;
   min-height: var(--size-min-tap-target);
   padding-left: var(--space-lg);
   padding-right: var(--space-xs);
 
   background: var(--color-paper-raised);
   border: var(--hairline) solid var(--color-rule);
-  border-radius: var(--radius-pill);
+  /* 24px on a 44px bar is a capsule; it stays a soft rectangle when tall. */
+  border-radius: var(--radius-xl);
   transition:
     border-color var(--motion-fast) ease-out,
     box-shadow var(--motion-fast) ease-out;
@@ -754,19 +762,33 @@ button.tag:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
-.composer-field input[type='text'] {
+.composer-field textarea {
   flex: 1;
   min-width: 0;
+  /* A line of text, centred in the 44px bar; the sizing effect sets the
+     height from here. */
+  padding: calc((var(--size-min-tap-target) - 1.5em) / 2) 0;
+  line-height: 1.5;
   border: none;
   background: none;
   outline: none;
+  resize: none;
+  /* Tall enough to read most of a verse, never more than a third of the
+     screen — the keyboard takes half of a phone before the bar starts. */
+  max-height: min(14rem, 35vh);
+  overflow-y: auto;
   font: inherit;
+  line-height: 1.5;
   /* 16px or iOS zooms the page when the field is focused. */
   font-size: var(--text-body);
   color: var(--color-ink);
 }
 
-.composer-field input::placeholder {
+.composer-field textarea::placeholder {
+  /* One line, clipped: a wrapped placeholder would make the empty bar tall. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--color-ink-faint);
 }
 

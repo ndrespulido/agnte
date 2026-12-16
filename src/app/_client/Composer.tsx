@@ -1,7 +1,7 @@
 'use client';
 
 import { parseComposer } from '@agnte/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createTag, createVerse, fetchTags, type TagView } from './api';
 import {
   contentTypeOf,
@@ -9,7 +9,7 @@ import {
   uploadAttachment,
   type AttachmentKind,
 } from './attach';
-import { dateLine, resolveTags, verseFrom } from './compose';
+import { dateLine, enterSends, resolveTags, verseFrom } from './compose';
 import { Icon } from './Icon';
 import { useStrings } from './locale';
 import { VerseSheet } from './VerseSheet';
@@ -48,6 +48,46 @@ export function Composer({ onAdded }: { onAdded: () => void }) {
   const [formOpen, setFormOpen] = useState(false);
   const nextKey = useRef(0);
   const picker = useRef<HTMLInputElement | null>(null);
+  const box = useRef<HTMLTextAreaElement | null>(null);
+
+  /*
+   * The box grows with what is typed, up to a cap, so what was already
+   * written stays on screen — a one-line input scrolled it out of sight and
+   * made a long verse something to be written blind. Reset to `auto` first so
+   * it also shrinks when text is deleted or the bar is cleared after sending.
+   */
+  useLayoutEffect(() => {
+    const field = box.current;
+    if (!field) return;
+    // Empty is one line whatever the placeholder does: on a narrow screen the
+    // placeholder wraps, and sizing to it would make the bar tall at rest.
+    field.style.height = 'auto';
+    field.style.height = text === '' ? '' : `${field.scrollHeight}px`;
+  }, [text]);
+
+  /*
+   * Tell the page how tall the bar is.
+   *
+   * The timeline pads its bottom so the last verse is never underneath the
+   * bar. That padding assumed a one-line bar; a six-line one covers far more.
+   */
+  const root = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    const publish = () =>
+      document.documentElement.style.setProperty(
+        '--composer-height',
+        `${element.getBoundingClientRect().height}px`,
+      );
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty('--composer-height');
+    };
+  }, []);
   const recorder = useRef<MediaRecorder | null>(null);
 
   function attach(files: readonly File[]) {
@@ -198,7 +238,7 @@ export function Composer({ onAdded }: { onAdded: () => void }) {
   const properties = composed === null ? [] : Object.entries(composed.properties);
 
   return (
-    <div className="composer">
+    <div className="composer" ref={root}>
       {composed !== null ? (
         <div
           className="composer-card"
@@ -314,10 +354,24 @@ export function Composer({ onAdded }: { onAdded: () => void }) {
         {/* One pill: the text, with attach and record inside it at the far
             end, the way a chat field carries its own tools. */}
         <div className="composer-field">
-          <input
-            type="text"
+          <textarea
+            ref={box}
+            rows={1}
             value={text}
             onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                enterSends({
+                  key: event.key,
+                  shiftKey: event.shiftKey,
+                  isComposing: event.nativeEvent.isComposing,
+                  touchFirst: window.matchMedia('(pointer: coarse)').matches,
+                })
+              ) {
+                event.preventDefault();
+                void send();
+              }
+            }}
             onPaste={(event) => {
               // A pasted screenshot or file is attached; pasted text is left
               // to the browser, which already knows how to paste text.
@@ -330,7 +384,7 @@ export function Composer({ onAdded }: { onAdded: () => void }) {
             aria-label={s.composerBar.placeholder}
             autoComplete="off"
             autoCapitalize="sentences"
-            enterKeyHint="send"
+            enterKeyHint="enter"
           />
           <input
             ref={picker}
