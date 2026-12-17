@@ -501,6 +501,34 @@ export function Timeline({
   );
 
   /**
+   * Forget a verse once its delete has gone through.
+   *
+   * While a delete waits in the queue the row is hidden (`withPending`); when
+   * it drains the entry disappears and, with nothing hiding it, the copy this
+   * list fetched earlier would show again. So a delete that leaves the queue
+   * without having been blocked is taken as done, and the verse is removed
+   * from what has been loaded. A blocked one that leaves was *discarded*: the
+   * verse still exists and its row must stay.
+   */
+  const deletes = useRef(new Map<string, string>());
+  useEffect(() => {
+    const now = new Map<string, string>();
+    for (const entry of queued) {
+      if (entry.op.kind === 'delete-verse') now.set(entry.op.verseId, entry.state);
+    }
+    const done = new Set(
+      [...deletes.current]
+        .filter(([id, state]) => !now.has(id) && state !== 'blocked')
+        .map(([id]) => id),
+    );
+    deletes.current = now;
+    if (done.size === 0) return;
+
+    setPast((current) => current.filter((verse) => !done.has(verse.id)));
+    setFuture((current) => current.filter((verse) => !done.has(verse.id)));
+  }, [queued]);
+
+  /**
    * The server's rows with the queue laid over them.
    *
    * `withPending` re-sorts the whole column rather than splicing, because a

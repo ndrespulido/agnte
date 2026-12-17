@@ -82,7 +82,11 @@ export function VerseDetail({
 
     try {
       await deleteVerse(verse.id, verse.version);
-      onChanged();
+      // No `onChanged()` here, unlike an edit. A delete is only *queued* at
+      // this point, so a refetch races it and brings the verse straight back
+      // (it was found doing exactly that: gone on the server, still on screen
+      // until a reload). The queue hides the row at once, and the timeline
+      // drops it for good when the delete has gone through.
       onClose();
     } catch (cause) {
       setConfirmingDelete(false);

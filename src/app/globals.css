@@ -594,9 +594,54 @@ button.tag:focus-visible {
   pointer-events: none;
 }
 
-.sheet-delete {
-  margin-right: auto;
+/* Delete: its own row under the form's buttons, full width and 48px tall. */
+.sheet-danger {
+  display: flex;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.danger-button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--size-control);
+  padding: 0 var(--space-lg);
+  font: inherit;
+  font-size: var(--text-body);
   color: var(--color-failed);
+  background: none;
+  border: var(--hairline) solid var(--color-failed);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) ease-out,
+    color var(--motion-fast) ease-out,
+    transform var(--motion-fast) ease-out;
+}
+
+.danger-button:hover,
+.danger-button:focus-visible {
+  background: color-mix(in srgb, var(--color-failed) 10%, transparent);
+  outline: none;
+}
+
+.danger-button:active {
+  transform: scale(0.98);
+}
+
+/* The second tap: filled, so it cannot be mistaken for the first. */
+.danger-button.solid {
+  background: var(--color-failed);
+  color: var(--color-paper);
+}
+
+.danger-button.solid:hover,
+.danger-button.solid:focus-visible {
+  background: color-mix(in srgb, var(--color-failed) 88%, black);
 }
 
 /*

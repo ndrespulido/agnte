@@ -844,33 +844,6 @@ export function VerseSheet({
         ) : null}
 
         <div className="sheet-actions">
-          {onDelete ? (
-            confirmingDelete ? (
-              <>
-                <button
-                  type="button"
-                  className="quiet"
-                  onClick={() => setConfirmingDelete(false)}
-                >
-                  {s.common.cancel}
-                </button>
-                <button type="button" className="danger" onClick={() => void onDelete()}>
-                  {s.verse.deleteForGood}
-                </button>
-              </>
-            ) : (
-              // Pushed to the far side from Save: the two must not be
-              // neighbours under a thumb.
-              <button
-                type="button"
-                className="quiet sheet-delete"
-                aria-label={s.common.delete}
-                onClick={() => setConfirmingDelete(true)}
-              >
-                <Icon name="trash" />
-              </button>
-            )
-          ) : null}
           <button type="button" className="quiet" onClick={onClose}>
             {s.common.cancel}
           </button>
@@ -892,6 +865,45 @@ export function VerseSheet({
                   : s.verse.add}
           </button>
         </div>
+
+        {/*
+          Delete, below Save and set apart by a rule: large enough to find and
+          hit on purpose, far enough from Save that a thumb aiming at one
+          cannot land on the other. Two taps, the second one spelling out what
+          it does.
+        */}
+        {onDelete ? (
+          <div className="sheet-danger">
+            {confirmingDelete ? (
+              <>
+                <button
+                  type="button"
+                  className="danger-button"
+                  onClick={() => setConfirmingDelete(false)}
+                >
+                  {s.common.cancel}
+                </button>
+                <button
+                  type="button"
+                  className="danger-button solid"
+                  onClick={() => void onDelete()}
+                >
+                  <Icon name="trash" />
+                  {s.verse.deleteForGood}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="danger-button"
+                onClick={() => setConfirmingDelete(true)}
+              >
+                <Icon name="trash" />
+                {s.common.delete}
+              </button>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

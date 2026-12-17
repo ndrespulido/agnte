@@ -293,8 +293,7 @@ Change what you want and press **Save**. Cancel (or **Esc**) closes it with no
 change.
 
 ### Delete
-Inside the editor, the **bin icon** at the left of the buttons starts a delete.
-You are asked once more ("Delete for good") before anything happens.
+Inside the editor, a full-width **Delete** button sits at the very bottom, under Save and set apart by a line. Tap it and you are asked once more — **Cancel** or **Delete for good** — before anything happens. The row leaves the timeline straight away.
 
 ### If it changed somewhere else
 If you edit a verse on your phone and your laptop at once, the second save is
