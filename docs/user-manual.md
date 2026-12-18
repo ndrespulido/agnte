@@ -276,6 +276,9 @@ Voice notes are **stored, not transcribed** — see
 
 ## 7. Editing and deleting
 
+### Links
+A web address in a note or in a detail (`https://…` or `www.…`) is shown as a **link** — the site and the start of the path, with the full address behind it. Tapping a link opens it in a **new tab** and does not open the editor; tapping anywhere else on the verse still edits it. Long values wrap instead of running off the screen. Only `http` and `https` addresses become links; anything else stays plain text.
+
 ### Tap to edit
 **Tapping a verse on the timeline opens it straight in the editor, on the part
 you tapped:**

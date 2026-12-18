@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { deleteVerse, fetchVerse, type VerseView } from './api';
 import { isImage, OtherMedia } from './Attachments';
 import { Icon } from './Icon';
+import { Linked } from './Linked';
 import { VerseSheet } from './VerseSheet';
 import { deepTimeLabel, headerLabel, placementOf, timeLabel } from '@agnte/core';
 import { failureMessage, useStrings } from './locale';
@@ -176,7 +177,11 @@ export function VerseDetail({
 
             <OtherMedia media={verse.media} />
 
-            {verse.xp ? <p className="detail-xp">{verse.xp}</p> : null}
+            {verse.xp ? (
+              <p className="detail-xp">
+                <Linked text={verse.xp} />
+              </p>
+            ) : null}
 
             <dl className="detail-facts">
               {verse.location ? (
@@ -203,7 +208,9 @@ export function VerseDetail({
               {Object.entries(verse.properties).map(([key, value]) => (
                 <div key={key}>
                   <dt>{key.replace(/-/g, ' ')}</dt>
-                  <dd>{value}</dd>
+                  <dd>
+                    <Linked text={value} />
+                  </dd>
                 </div>
               ))}
             </dl>

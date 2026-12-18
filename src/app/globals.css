@@ -399,7 +399,10 @@ button.tag:focus-visible {
 .verse-properties {
   margin: 0 0 var(--space-xs);
   display: grid;
-  grid-template-columns: auto 1fr;
+  /* `minmax(0, 1fr)`, not `1fr`: a bare `1fr` will not shrink below its
+     content, so one long unbroken value (a booking link, a code) widened the
+     column past the screen. */
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-xxs) var(--space-sm);
   font-size: var(--text-small);
 }
@@ -414,6 +417,32 @@ button.tag:focus-visible {
 
 .verse-properties dd {
   margin: 0;
+  min-width: 0;
+  /* Break inside a long word or address rather than run off the edge. */
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A link in a note or a detail.
+ *
+ * Above the row's stretched open button for the same reason a tag chip is: the
+ * button covers the row at z-index 1, so a link beneath it could never be
+ * tapped. This is what makes a tap on a link follow the link, and a tap
+ * anywhere else on the row open the editor.
+ */
+.text-link {
+  position: relative;
+  z-index: 2;
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: var(--hairline);
+  overflow-wrap: anywhere;
+}
+
+.text-link:hover,
+.text-link:focus-visible {
+  text-decoration-thickness: 1px;
 }
 
 /**
@@ -1853,6 +1882,7 @@ button.danger {
 
 .detail-facts dd {
   margin: 0;
+  min-width: 0;
   color: var(--color-ink);
   text-align: right;
   overflow-wrap: anywhere;

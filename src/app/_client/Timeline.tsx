@@ -28,6 +28,7 @@ import {
 } from '@agnte/core';
 import { isImage, OtherMedia } from './Attachments';
 import { Lightbox } from './Lightbox';
+import { Linked } from './Linked';
 import { withPending, type TimelineVerse } from './pending';
 import { emptyMessage, showsCatalogue } from './timeline-filter';
 import { useStrings } from './locale';
@@ -1113,7 +1114,7 @@ function VerseRow({
 
         {verse.xp ? (
           <p className="verse-xp" data-field="xp">
-            {verse.xp}
+            <Linked text={verse.xp} />
           </p>
         ) : null}
 
@@ -1128,7 +1129,9 @@ function VerseRow({
             {Object.entries(verse.properties).map(([key, value]) => (
               <div key={key} data-field={`detail:${key}`}>
                 <dt>{key.replace(/-/g, ' ')}</dt>
-                <dd>{value}</dd>
+                <dd>
+                  <Linked text={value} />
+                </dd>
               </div>
             ))}
           </dl>
