@@ -15,11 +15,14 @@ import { useStrings } from './locale';
 export function SignIn({
   onSignedIn,
   googleEnabled,
+  registrationOpen,
   notice,
 }: {
   onSignedIn: () => void;
   /** False in every preview, where Google cannot register the redirect URI. */
   googleEnabled: boolean;
+  /** False: say so, rather than offer a form that will be refused. */
+  registrationOpen: boolean;
   /**
    * A message from something that happened before this screen: an OAuth
    * return that failed on the way back, or an email verification link that
@@ -152,16 +155,20 @@ export function SignIn({
         </>
       ) : null}
 
-      <button
-        type="button"
-        className="quiet"
-        onClick={() => {
-          setMode(mode === 'sign-in' ? 'register' : 'sign-in');
-          setError(null);
-        }}
-      >
-        {mode === 'sign-in' ? s.signIn.createAnAccount : s.signIn.haveAnAccount}
-      </button>
+      {registrationOpen || mode !== 'sign-in' ? (
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => {
+            setMode(mode === 'sign-in' ? 'register' : 'sign-in');
+            setError(null);
+          }}
+        >
+          {mode === 'sign-in' ? s.signIn.createAnAccount : s.signIn.haveAnAccount}
+        </button>
+      ) : (
+        <p className="quiet-note">{s.signIn.closed}</p>
+      )}
 
       {/* Only from sign-in. Offering it while registering would be noise, and
           from the forgot screen itself it would be a link to where you are. */}

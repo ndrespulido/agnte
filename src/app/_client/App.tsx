@@ -45,7 +45,13 @@ import { isLocale } from '@agnte/core';
  * every open. 'unknown' during server rendering is what lets this render
  * nothing until the browser has actually answered.
  */
-export function App({ googleEnabled }: { googleEnabled: boolean }) {
+export function App({
+  googleEnabled,
+  registrationOpen,
+}: {
+  googleEnabled: boolean;
+  registrationOpen: boolean;
+}) {
   const session = useSyncExternalStore(
     subscribeToSession,
     getSessionSnapshot,
@@ -74,7 +80,7 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
    * at mount would not.
    */
   const [verifyOutcome, setVerifyOutcome] = useState<
-    'confirmed' | 'expired' | 'invalid' | null
+    'confirmed' | 'expired' | 'closed' | 'invalid' | null
   >(null);
 
   /**
@@ -99,7 +105,11 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
     // during server rendering.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVerifyOutcome(
-      verified ? 'confirmed' : failed === 'expired' ? 'expired' : 'invalid',
+      verified
+        ? 'confirmed'
+        : failed === 'expired' || failed === 'closed'
+          ? failed
+          : 'invalid',
     );
 
     // Out of the address bar, so a refresh does not re-announce it.
@@ -334,7 +344,11 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
         ? { text: s.signIn.emailConfirmed, tone: 'success' }
         : {
             text:
-              verifyOutcome === 'expired' ? s.signIn.linkExpired : s.signIn.linkInvalid,
+              verifyOutcome === 'closed'
+                ? s.signIn.closed
+                : verifyOutcome === 'expired'
+                  ? s.signIn.linkExpired
+                  : s.signIn.linkInvalid,
             tone: 'error',
           };
 
@@ -355,6 +369,7 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
       <SignIn
         onSignedIn={() => undefined}
         googleEnabled={googleEnabled}
+        registrationOpen={registrationOpen}
         notice={
           googleError !== null
             ? {

@@ -23,6 +23,7 @@ export const IdentityErrorCode = {
   OAuthStateInvalid: 'identity.oauth_state_invalid',
   OAuthExchangeFailed: 'identity.oauth_exchange_failed',
   OAuthEmailUnverified: 'identity.oauth_email_unverified',
+  RegistrationClosed: 'identity.registration_closed',
 } as const;
 
 export type IdentityErrorCode =
@@ -143,4 +144,11 @@ export const oauthEmailUnverified = (): DomainError =>
   new DomainError(
     IdentityErrorCode.OAuthEmailUnverified,
     'Google has not verified that email address, so it cannot be used to sign in.',
+  );
+
+/** Said before any address is looked up, so it reveals nothing about one. */
+export const registrationClosed = (): DomainError =>
+  new DomainError(
+    IdentityErrorCode.RegistrationClosed,
+    'Agnte is not taking new accounts at the moment.',
   );

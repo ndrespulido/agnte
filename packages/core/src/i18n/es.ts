@@ -101,6 +101,7 @@ export const es: Strings = {
       'Ese enlace de restablecimiento ya se usó. Pide uno nuevo.',
     'identity.session_revoked': 'Se ha cerrado tu sesión. Inicia sesión de nuevo.',
     'identity.refresh_token_invalid': 'Tu sesión ha terminado. Inicia sesión de nuevo.',
+    'identity.registration_closed': 'Agnte no admite cuentas nuevas por el momento.',
     'identity.oauth_email_unverified': 'Google no ha verificado esa dirección de correo.',
     'identity.oauth_exchange_failed':
       'No se pudo completar el inicio de sesión con Google.',
@@ -198,6 +199,7 @@ export const es: Strings = {
       'Ese enlace de confirmación ha caducado. Regístrate otra vez para recibir uno nuevo.',
     linkInvalid:
       'Ese enlace de confirmación no es válido. Comprueba que has copiado la dirección entera.',
+    closed: 'Agnte no admite cuentas nuevas por el momento.',
     couldNotFinish: 'No se ha podido completar el inicio de sesión.',
     forgotMyPassword: 'He olvidado mi contraseña',
     or: 'o',

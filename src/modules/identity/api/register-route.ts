@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DomainError, systemClock } from '@/shared/kernel';
-import { loadConfig } from '@/shared/infra/config';
+import { loadConfig, registrationOpen } from '@/shared/infra/config';
 import { getEmailTransport } from '@/shared/infra/email';
 import {
   claim,
@@ -11,6 +11,7 @@ import {
 } from '@/shared/infra/idempotency';
 import { consume } from '@/shared/infra/rate-limit';
 import { register } from '../application/register';
+import { registrationClosed } from '../domain/errors';
 import { Argon2PasswordHasher } from '../infrastructure/argon2-password-hasher';
 import { CryptoTokenGenerator } from '../infrastructure/crypto-token-generator';
 import { TransportIdentityMailer } from '../infrastructure/mailer';
@@ -43,6 +44,11 @@ export async function handleRegister(request: Request): Promise<Response> {
   // than after them.
   const decision = await consume('auth.register', { ip });
   if (!decision.allowed) return tooManyRequests(decision);
+
+  // Ahead of the idempotency claim, so a refusal is not remembered and replayed
+  // after registration reopens.
+  const open = registrationOpen(config);
+  if (!open) return jsonError(registrationClosed(), 403, rateLimitHeaders(decision));
 
   let raw: unknown;
   try {
@@ -114,6 +120,7 @@ export async function handleRegister(request: Request): Promise<Response> {
       tokens: new CryptoTokenGenerator(),
       mailer: new TransportIdentityMailer(transport),
       clock: systemClock,
+      registrationOpen: open,
       verificationUrl: (token) =>
         `${baseUrl(request, config.APP_BASE_URL)}/v1/auth/verify-email?token=${encodeURIComponent(token)}`,
       // The origin itself, not `/sign-in`: there is no such route. The app

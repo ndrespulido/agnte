@@ -1,7 +1,11 @@
 import { err, ok, type Clock, type DomainError, type Result } from '@/shared/kernel';
 import { createVerifiedUser } from '../domain/user';
 import type { User } from '../domain/user';
-import { verificationTokenExpired, verificationTokenInvalid } from '../domain/errors';
+import {
+  registrationClosed,
+  verificationTokenExpired,
+  verificationTokenInvalid,
+} from '../domain/errors';
 import type {
   PendingRegistrationRepository,
   UserRepository,
@@ -13,6 +17,8 @@ export interface VerifyEmailDeps {
   pending: PendingRegistrationRepository;
   tokens: VerificationTokenGenerator;
   clock: Clock;
+  /** False while no one new may join. Existing accounts are unaffected. */
+  registrationOpen: boolean;
 }
 
 export interface VerifyEmailOutcome {
@@ -32,6 +38,10 @@ export async function verifyEmail(
   token: string,
   deps: VerifyEmailDeps,
 ): Promise<Result<VerifyEmailOutcome, DomainError>> {
+  // The link was sent while the door was open; this is where the account would
+  // actually appear. Left unredeemed, so it works if the door reopens in time.
+  if (!deps.registrationOpen) return err(registrationClosed());
+
   const tokenHash = deps.tokens.hashOf(token);
   const now = deps.clock.now();
 

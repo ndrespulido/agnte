@@ -1,5 +1,5 @@
 import { DomainError, systemClock } from '@/shared/kernel';
-import { loadConfig } from '@/shared/infra/config';
+import { loadConfig, registrationOpen } from '@/shared/infra/config';
 import { baseUrl } from '@/shared/infra/http';
 import { IdentityErrorCode } from '../domain/errors';
 import { verifyEmail } from '../application/verify-email';
@@ -52,7 +52,13 @@ export async function handleVerifyEmail(request: Request): Promise<Response> {
     pending: new PrismaPendingRegistrationRepository(),
     tokens: new CryptoTokenGenerator(),
     clock: systemClock,
+    registrationOpen: registrationOpen(loadConfig()),
   });
+
+  if (!result.ok && result.error.code === IdentityErrorCode.RegistrationClosed) {
+    if (wantsPage(request)) return seeOther(`${origin}/?verifyError=closed`);
+    return jsonError(result.error, 403);
+  }
 
   if (!result.ok) {
     // 410 for a link that was real and is now spent or stale, 400 for one that

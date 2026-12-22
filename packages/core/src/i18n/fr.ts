@@ -105,6 +105,8 @@ export const fr: Strings = {
       'Ce lien de réinitialisation a déjà été utilisé. Demandez-en un nouveau.',
     'identity.session_revoked': 'Vous avez été déconnecté. Reconnectez-vous.',
     'identity.refresh_token_invalid': 'Votre session a pris fin. Reconnectez-vous.',
+    'identity.registration_closed':
+      'Agnte n’accepte pas de nouveaux comptes pour le moment.',
     'identity.oauth_email_unverified': 'Google n’a pas vérifié cette adresse e-mail.',
     'identity.oauth_exchange_failed': 'Impossible de terminer la connexion avec Google.',
     'identity.oauth_state_invalid': 'Cette connexion Google a expiré. Recommencez.',
@@ -200,6 +202,7 @@ export const fr: Strings = {
       'Ce lien de confirmation a expiré. Inscrivez-vous à nouveau pour en recevoir un autre.',
     linkInvalid:
       "Ce lien de confirmation n'est pas valide. Vérifiez que vous avez copié l'adresse entière.",
+    closed: 'Agnte n’accepte pas de nouveaux comptes pour le moment.',
     couldNotFinish: "La connexion n'a pas pu aboutir.",
     forgotMyPassword: "J'ai oublié mon mot de passe",
     or: 'ou',

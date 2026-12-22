@@ -32,6 +32,7 @@ const identity = (over: Partial<ProviderIdentity> = {}): ProviderIdentity => ({
 let users: FakeUserRepository;
 let accounts: FakeOAuthAccountRepository;
 let state: FakeStateSigner;
+let open = true;
 
 const deps = (provider: FakeOAuthProvider): SignInWithGoogleDeps => ({
   users,
@@ -39,6 +40,7 @@ const deps = (provider: FakeOAuthProvider): SignInWithGoogleDeps => ({
   provider,
   state,
   clock,
+  registrationOpen: open,
 });
 
 const run = async (provider: FakeOAuthProvider, stateValue?: string) =>
@@ -55,9 +57,36 @@ beforeEach(() => {
   users = new FakeUserRepository();
   accounts = new FakeOAuthAccountRepository();
   state = new FakeStateSigner();
+  open = true;
 });
 
 describe('signInWithGoogle', () => {
+  it('while closed, turns new people away and nobody else', async () => {
+    // One arrives by address, then again by the link that made.
+    const member = createVerifiedUser({
+      email: 'member@example.com' as Email,
+      passwordHash: null,
+      displayName: null,
+      clock,
+    });
+    await users.create(member);
+    open = false;
+
+    const stranger = await run(new FakeOAuthProvider(identity()));
+    expect(stranger.ok).toBe(false);
+    if (!stranger.ok) expect(stranger.error.code).toBe('identity.registration_closed');
+    expect(users.users.size).toBe(1);
+
+    const google = identity({
+      subject: 'member-1',
+      email: 'member@example.com' as Email,
+    });
+    for (let visit = 0; visit < 2; visit += 1) {
+      const result = await run(new FakeOAuthProvider(google));
+      expect(result.ok && result.value.userId).toBe(member.id);
+    }
+  });
+
   it('creates a passwordless, already-verified account for a new person', async () => {
     const result = await run(new FakeOAuthProvider(identity()));
 

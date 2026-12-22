@@ -1,5 +1,5 @@
 import { DomainError, systemClock } from '@/shared/kernel';
-import { loadConfig } from '@/shared/infra/config';
+import { loadConfig, registrationOpen } from '@/shared/infra/config';
 import { consume } from '@/shared/infra/rate-limit';
 import { issueSession } from '../application/issue-session';
 import { signInWithGoogle } from '../application/sign-in-with-google';
@@ -132,8 +132,18 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
       provider: context.provider,
       state: context.state,
       clock: systemClock,
+      registrationOpen: registrationOpen(loadConfig()),
     },
   );
+
+  // A person at the end of a redirect, refused for a reason they can read: the
+  // sign-in screen says it, not a page of JSON.
+  if (!result.ok && result.error.code === IdentityErrorCode.RegistrationClosed) {
+    return new Response(null, {
+      status: 303,
+      headers: { location: '/?verifyError=closed', ...noStore },
+    });
+  }
 
   if (!result.ok) {
     // 403 for an address Google will not vouch for — the request was

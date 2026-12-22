@@ -31,6 +31,9 @@ verse only has to have *something* in it.
 ## 2. Getting started
 
 ### Create an account
+**New accounts are closed for now.** If you already have one, sign in as usual.
+When they reopen:
+
 1. Open the app and choose **Create an account**.
 2. Enter your email and a password of at least **12 characters**.
 3. Open the link in the email Agnte sends you. The link works once and expires.

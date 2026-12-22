@@ -39,10 +39,11 @@ beforeEach(() => {
     clock,
     verificationUrl: (token) => `https://agnte.test/v1/auth/verify-email?token=${token}`,
     signInUrl: 'https://agnte.test/sign-in',
+    registrationOpen: true,
   };
 });
 
-const verifyDeps = () => ({ users, pending, tokens, clock });
+const verifyDeps = () => ({ users, pending, tokens, clock, registrationOpen: true });
 
 /** The token from the nth verification email that was sent. */
 const tokenFromEmail = (index: number): string => {
@@ -52,6 +53,23 @@ const tokenFromEmail = (index: number): string => {
 };
 
 describe('verifyEmail', () => {
+  it('while closed, makes no account but leaves the link good for later', async () => {
+    await register({ email: 'a@example.com', password: 'a long enough password' }, deps);
+    const token = tokenFromEmail(0);
+
+    const refused = await verifyEmail(token, {
+      ...verifyDeps(),
+      registrationOpen: false,
+    });
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) {
+      expect(refused.error.code).toBe(IdentityErrorCode.RegistrationClosed);
+    }
+    expect(users.users.size).toBe(0);
+
+    expect((await verifyEmail(token, verifyDeps())).ok).toBe(true);
+  });
+
   it('creates the account when the link is redeemed', async () => {
     await register({ email: 'a@example.com', password: 'a long enough password' }, deps);
 

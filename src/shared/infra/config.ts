@@ -12,6 +12,12 @@ const schema = z.object({
   /** Which deployment this process is. Drives adapter selection (architecture.md §7.1). */
   APP_ENV: z.enum(['local', 'preview', 'production']).default('local'),
 
+  /**
+   * Whether anyone new may create an account. Read through `registrationOpen`,
+   * which decides what unset means.
+   */
+  REGISTRATION: z.enum(['open', 'closed']).optional(),
+
   /** Commit the image was built from. Injected at build time; see the Dockerfile. */
   GIT_SHA: z.string().default('unknown'),
 
@@ -229,3 +235,15 @@ export function loadConfig(): Config {
 export function resetConfigForTests(): void {
   cached = undefined;
 }
+
+/**
+ * Closed in production unless it says `open`, so losing the setting cannot
+ * quietly open the door. Open elsewhere: a preview or a laptop is a throwaway
+ * database, and someone has to be able to get in to try it.
+ */
+export const registrationOpen = (
+  config: Pick<Config, 'APP_ENV' | 'REGISTRATION'>,
+): boolean =>
+  config.REGISTRATION === undefined
+    ? config.APP_ENV !== 'production'
+    : config.REGISTRATION === 'open';

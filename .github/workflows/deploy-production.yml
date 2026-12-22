@@ -104,6 +104,12 @@ jobs:
           ENV_VARS="APP_ENV=production,GIT_SHA=${GITHUB_SHA::7}"
           SECRETS="DATABASE_URL=agnte-database-url:latest,R2_ENDPOINT=agnte-r2-endpoint:latest,R2_BUCKET=agnte-r2-bucket:latest,R2_ACCESS_KEY_ID=agnte-r2-access-key-id:latest,R2_SECRET_ACCESS_KEY=agnte-r2-secret-access-key:latest"
 
+          # New accounts. The app treats production as closed unless this says
+          # `open`, so an unset variable keeps the door shut (operations §2o).
+          if [[ -n "${{ vars.REGISTRATION }}" ]]; then
+            ENV_VARS="${ENV_VARS},REGISTRATION=${{ vars.REGISTRATION }}"
+          fi
+
           # Pin the origin used in email links rather than deriving it from the
           # request Host, which a client controls — a forged one would put an
           # attacker's domain into a verification link carrying the victim's

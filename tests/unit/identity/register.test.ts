@@ -36,6 +36,7 @@ beforeEach(() => {
     clock: fixedClock(NOW),
     verificationUrl: (token) => `https://agnte.test/v1/auth/verify-email?token=${token}`,
     signInUrl: 'https://agnte.test/sign-in',
+    registrationOpen: true,
   };
 });
 
@@ -51,6 +52,19 @@ const seedVerifiedUser = async (email: string) => {
 };
 
 describe('register', () => {
+  it('while closed, answers a member and a stranger alike and emails neither', async () => {
+    await seedVerifiedUser('member@example.com');
+    for (const email of ['member@example.com', 'new@example.com']) {
+      const result = await register(
+        { email, password: PASSWORD },
+        { ...deps, registrationOpen: false },
+      );
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error.code).toBe('identity.registration_closed');
+    }
+    expect(mailer.sent).toHaveLength(0);
+  });
+
   it('starts a pending registration and emails a verification link', async () => {
     const result = await register(
       { email: 'New@Example.com ', password: PASSWORD },

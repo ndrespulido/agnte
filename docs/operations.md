@@ -1483,6 +1483,19 @@ enough.
 
 ---
 
+## 2o. Closing and reopening registration
+
+Production takes **no new accounts** unless told to. That covers all three ways
+in: the form, a confirmation link already emailed, and a first sign-in with
+Google. Existing accounts sign in, reset passwords and use everything as before.
+Previews and local development stay open: their databases are throwaway.
+
+To reopen: GitHub → Settings → Secrets and variables → Actions → Variables, add
+`REGISTRATION` = `open`, then run the production deploy. To close again, delete
+the variable (or set `closed`) and deploy.
+
+---
+
 ## 3. Cost controls
 
 ### What actually protects the project

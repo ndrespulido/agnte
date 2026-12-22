@@ -104,6 +104,7 @@ export const en = {
       'That reset link was already used. Ask for a new one.',
     'identity.session_revoked': 'You have been signed out. Sign in again.',
     'identity.refresh_token_invalid': 'Your session has ended. Sign in again.',
+    'identity.registration_closed': 'Agnte is not taking new accounts at the moment.',
     'identity.oauth_email_unverified': 'Google has not verified that email address.',
     'identity.oauth_exchange_failed': 'Could not finish signing in with Google.',
     'identity.oauth_state_invalid': 'That Google sign-in expired. Start again.',
@@ -195,6 +196,7 @@ export const en = {
     linkExpired: 'That confirmation link has expired. Register again to get a new one.',
     linkInvalid:
       'That confirmation link is not valid. Check you copied the whole address.',
+    closed: 'Agnte is not taking new accounts at the moment.',
     couldNotFinish: 'Could not finish signing in.',
     forgotMyPassword: 'I forgot my password',
     or: 'or',

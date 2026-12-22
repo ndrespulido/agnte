@@ -3,6 +3,7 @@ import { err, ok } from '@/shared/kernel';
 import { parseEmail } from '../domain/email';
 import { parsePassword } from '../domain/password';
 import { startRegistration } from '../domain/verification';
+import { registrationClosed } from '../domain/errors';
 import type {
   IdentityMailer,
   PasswordHasher,
@@ -21,6 +22,8 @@ export interface RegisterDeps {
   /** Builds the link that lands in the email, given the raw token. */
   verificationUrl: (token: string) => string;
   signInUrl: string;
+  /** False while no one new may join. Existing accounts are unaffected. */
+  registrationOpen: boolean;
 }
 
 export interface RegisterCommand {
@@ -48,6 +51,8 @@ export async function register(
   command: RegisterCommand,
   deps: RegisterDeps,
 ): Promise<Result<RegisterOutcome, DomainError>> {
+  if (!deps.registrationOpen) return err(registrationClosed());
+
   const email = parseEmail(command.email);
   if (isErr(email)) return err(email.error);
 

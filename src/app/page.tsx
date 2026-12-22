@@ -1,4 +1,4 @@
-import { loadConfig } from '@/shared/infra/config';
+import { loadConfig, registrationOpen } from '@/shared/infra/config';
 import { App } from './_client/App';
 
 export const metadata = {
@@ -38,7 +38,12 @@ export default function HomePage() {
    * accept a wildcard redirect URI, so a per-pull-request URL cannot be
    * registered in advance (docs/operations.md §2f).
    */
-  const googleEnabled = Boolean(loadConfig().GOOGLE_CLIENT_ID);
+  const config = loadConfig();
 
-  return <App googleEnabled={googleEnabled} />;
+  return (
+    <App
+      googleEnabled={Boolean(config.GOOGLE_CLIENT_ID)}
+      registrationOpen={registrationOpen(config)}
+    />
+  );
 }

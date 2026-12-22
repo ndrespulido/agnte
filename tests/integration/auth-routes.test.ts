@@ -112,6 +112,44 @@ describe.skipIf(!DATABASE_URL)('auth routes', () => {
     });
   });
 
+  it('takes nobody new in production unless told to, and keeps members in', async () => {
+    await register({ email: 'member@example.com', password: PASSWORD });
+    await verify(tokenFromLastEmail());
+    await register({ email: 'halfway@example.com', password: PASSWORD });
+    const halfway = tokenFromLastEmail();
+    const sent = emailed.length;
+
+    // Closed by saying nothing: a lost setting must not open the door.
+    process.env.APP_ENV = 'production';
+    process.env.JWT_SECRET ??= 'c'.repeat(64);
+    delete process.env.REGISTRATION;
+    resetConfigForTests();
+
+    const refused = await register({ email: 'new@example.com', password: PASSWORD });
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({
+      error: { code: 'identity.registration_closed' },
+    });
+    expect((await verify(halfway)).status).toBe(403);
+    expect((await verifyInBrowser(halfway)).headers.get('location')).toBe(
+      'https://agnte.test/?verifyError=closed',
+    );
+    expect(emailed).toHaveLength(sent);
+    expect(await getDatabase()!.user.count()).toBe(1);
+
+    const member = await handleLogin(
+      post(
+        { email: 'member@example.com', password: PASSWORD },
+        { 'x-forwarded-for': freshIp() },
+      ),
+    );
+    expect(member.status).toBe(200);
+
+    process.env.REGISTRATION = 'open';
+    resetConfigForTests();
+    expect((await verify(halfway)).status).toBe(200);
+  });
+
   it('builds the link from the request origin when APP_BASE_URL is unset', async () => {
     await register({ email: 'a@example.com', password: PASSWORD });
     expect(emailed.at(-1)).toContain('https://agnte.test/v1/auth/verify-email?token=');
@@ -299,6 +337,7 @@ describe.skipIf(!DATABASE_URL)('auth routes', () => {
     // A deployed environment with no transport. Accepting the registration
     // would leave someone waiting for a link that was never sent.
     process.env.APP_ENV = 'production';
+    process.env.REGISTRATION = 'open';
     resetConfigForTests();
     resetEmailTransportForTests();
 

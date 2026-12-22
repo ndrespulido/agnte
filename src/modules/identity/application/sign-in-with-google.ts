@@ -1,5 +1,9 @@
 import { err, ok, type Clock, type DomainError, type Result } from '@/shared/kernel';
-import { oauthEmailUnverified, oauthStateInvalid } from '../domain/errors';
+import {
+  oauthEmailUnverified,
+  oauthStateInvalid,
+  registrationClosed,
+} from '../domain/errors';
 import { createVerifiedUser } from '../domain/user';
 import type {
   OAuthAccountRepository,
@@ -14,6 +18,8 @@ export interface SignInWithGoogleDeps {
   provider: OAuthProvider;
   state: OAuthStateSigner;
   clock: Clock;
+  /** False while no one new may join. Existing accounts are unaffected. */
+  registrationOpen: boolean;
 }
 
 export interface SignInWithGoogleCommand {
@@ -102,6 +108,9 @@ export async function signInWithGoogle(
     });
     return finish(byEmail.id, false);
   }
+
+  // Only now: everyone who already has an account has been let in above.
+  if (!deps.registrationOpen) return err(registrationClosed());
 
   const user = createVerifiedUser({
     email: identity.email,
