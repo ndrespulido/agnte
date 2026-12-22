@@ -113,6 +113,13 @@ export const fr: Strings = {
     'verse.stay_invalid':
       'Ce lieu n’est pas valide. Il lui faut un nom, un jour de début et une fin qui ne le précède pas.',
     'verse.stay_not_found': 'Ce lieu n’existe plus.',
+    'booking.not_configured': 'La lecture des réservations n’est pas activée.',
+    'booking.photo_not_found': 'Cette photo est introuvable. Ajoutez-la de nouveau.',
+    'booking.unreadable':
+      'Cette photo n’a pas pu être lue. Réessayez, ou remplissez à la main.',
+    'booking.unavailable': 'Le lecteur est injoignable. Réessayez dans un instant.',
+    'booking.daily_limit':
+      'C’est tout pour les lectures d’aujourd’hui. Vous pouvez remplir à la main.',
     'verse.empty':
       'Écrivez quelque chose, ou ajoutez une photo, un lieu ou une étiquette.',
     'verse.not_found': 'Ce verset n’existe plus.',
@@ -224,6 +231,22 @@ export const fr: Strings = {
     backToSignIn: 'Retour à la connexion',
     needsTheLink:
       'Cette page a besoin du lien reçu par e-mail. Demandez-en un nouveau si celui-ci est ancien — ils expirent.',
+  },
+
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: 'Lire la réservation',
+    reading: 'Lecture…',
+    sends:
+      'Envoie les photos à Anthropic, aux États-Unis, pour les lire. Elles y sont gardées 30 jours au plus.',
+    none: 'Aucun vol ni hôtel trouvé sur ces photos.',
+    check: 'Rempli à partir de la photo. Vérifiez les dates avant d’enregistrer.',
+    checkYear:
+      'Rempli à partir de la photo. L’année n’y figure pas : vérifiez-la d’abord.',
+    places: 'Vos lieux',
+    keep: (place: string) => `Enregistrer ${place} comme lieu`,
+    move: (place: string, from: string) => `Me situer à ${place} à partir du ${from}`,
+    moveHint: 'Décochez si vous n’y restez pas.',
   },
 
   /** Where the person was over time, and the screen that edits it. */

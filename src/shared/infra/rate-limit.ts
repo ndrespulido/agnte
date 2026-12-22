@@ -33,6 +33,8 @@ export const RATE_LIMITS = {
   'auth.forgot-password': { limit: 3, windowMs: HOUR },
   'media.upload-url': { limit: 100, windowMs: HOUR },
   'privacy.export': { limit: 1, windowMs: 24 * HOUR },
+  // Metered (architecture.md §12.5): this is a budget, not a courtesy.
+  'ai.read-booking': { limit: 20, windowMs: 24 * HOUR },
   authenticated: { limit: 1000, windowMs: HOUR },
 } as const satisfies Record<string, RateLimitRule>;
 

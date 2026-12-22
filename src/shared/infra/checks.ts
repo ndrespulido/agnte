@@ -303,6 +303,20 @@ const checks: Check[] = [
     },
   },
   {
+    name: 'booking-reader',
+    // Reported, never exercised: billed, for the reason above.
+    run: async () =>
+      loadConfig().ANTHROPIC_API_KEY
+        ? {
+            status: 'ok' as const,
+            detail: 'key present (not called — readings are metered)',
+          }
+        : {
+            status: 'not-configured' as const,
+            detail: 'ANTHROPIC_API_KEY is not set; screenshots are not read',
+          },
+  },
+  {
     name: 'web-push',
     run: async () => {
       const config = loadConfig();

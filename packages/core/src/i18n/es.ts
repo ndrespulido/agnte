@@ -111,6 +111,12 @@ export const es: Strings = {
     'verse.stay_invalid':
       'Ese lugar no es válido. Necesita un nombre, un día de inicio y un final que no sea anterior.',
     'verse.stay_not_found': 'Ese lugar ya no existe.',
+    'booking.not_configured': 'La lectura de reservas no está activada.',
+    'booking.photo_not_found': 'No se encontró esa foto. Añádela de nuevo.',
+    'booking.unreadable':
+      'No se pudo leer esa foto. Inténtalo de nuevo o rellénalo a mano.',
+    'booking.unavailable': 'No se pudo contactar con el lector. Inténtalo en un momento.',
+    'booking.daily_limit': 'Ya no quedan lecturas por hoy. Puedes rellenarlo a mano.',
     'verse.empty': 'Escribe algo, o añade una foto, un lugar o una etiqueta.',
     'verse.not_found': 'Ese verso ya no existe.',
     'verse.forbidden': 'No puedes cambiar eso.',
@@ -223,6 +229,22 @@ export const es: Strings = {
     backToSignIn: 'Volver a iniciar sesión',
     needsTheLink:
       'Esta página necesita el enlace del correo. Pide uno nuevo si el enlace es antiguo — caducan.',
+  },
+
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: 'Leer la reserva',
+    reading: 'Leyendo…',
+    sends:
+      'Envía las fotos a Anthropic, en EE. UU., para leerlas. Las conservan hasta 30 días.',
+    none: 'No se encontró ningún vuelo ni hotel en esas fotos.',
+    check: 'Rellenado a partir de la foto. Revisa las fechas antes de guardar.',
+    checkYear:
+      'Rellenado a partir de la foto. El año no aparece en ella: revísalo primero.',
+    places: 'Tus lugares',
+    keep: (place: string) => `Guardar ${place} como lugar`,
+    move: (place: string, from: string) => `Poner mi lugar en ${place} desde el ${from}`,
+    moveHint: 'Desmárcalo si no te quedas allí.',
   },
 
   /** Where the person was over time, and the screen that edits it. */

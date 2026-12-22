@@ -112,6 +112,13 @@ export const en = {
     'verse.stay_invalid':
       'That place is not valid. It needs a name, a start day, and an end that is not before it.',
     'verse.stay_not_found': 'That place no longer exists.',
+    'booking.not_configured': 'Reading bookings is not switched on.',
+    'booking.photo_not_found': 'That photo could not be found. Add it again.',
+    'booking.unreadable':
+      'That photo could not be read. Try again, or fill it in by hand.',
+    'booking.unavailable': 'The reader could not be reached. Try again in a moment.',
+    'booking.daily_limit':
+      'That is all the readings for today. You can still fill it in by hand.',
     'verse.empty': 'Write something, or add a photo, a place or a tag.',
     'verse.not_found': 'That verse no longer exists.',
     'verse.forbidden': 'You cannot change that.',
@@ -219,6 +226,22 @@ export const en = {
     backToSignIn: 'Back to sign in',
     needsTheLink:
       'This page needs the link from the email. Ask for a fresh one if that link is old — they expire.',
+  },
+
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: 'Read the booking',
+    reading: 'Reading…',
+    sends:
+      'Sends the photos to Anthropic, in the US, to be read. They keep them up to 30 days.',
+    none: 'No flight or hotel found in those photos.',
+    check: 'Filled in from the photo. Check the dates before saving.',
+    checkYear:
+      'Filled in from the photo. The year is not printed on it, so check that first.',
+    places: 'Your places',
+    keep: (place: string) => `Save ${place} as a place`,
+    move: (place: string, from: string) => `Set my place to ${place} from ${from}`,
+    moveHint: 'Untick if you are not staying there.',
   },
 
   /** Where the person was over time, and the screen that edits it. */

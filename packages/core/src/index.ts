@@ -16,3 +16,4 @@ export * from './dates';
 export * from './timeline';
 export * from './composer';
 export * from './stays';
+export * from './bookings';

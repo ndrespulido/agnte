@@ -240,6 +240,7 @@ Asked for after the current build, captured in `docs/architecture.md` §11 with
 what each one collides with. Not scheduled, not designed:
 
 1. Key/value extraction from images (dates, reservation number, seat).
+   **Built** for flights and hotels: architecture §13.
 2. Cropping images.
 3. Periods of time whose contents inherit the period's tags.
 4. A default location for a period — "I lived in Lisbon from March". **Built:**

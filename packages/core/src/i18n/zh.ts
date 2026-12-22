@@ -115,6 +115,11 @@ export const zh: Strings = {
     rate_limited: '请求过于频繁。请稍后再试。',
     'verse.stay_invalid': '该地点无效。需要名称、开始日期，且结束日期不能早于开始日期。',
     'verse.stay_not_found': '该地点已不存在。',
+    'booking.not_configured': '预订读取功能未开启。',
+    'booking.photo_not_found': '找不到该照片，请重新添加。',
+    'booking.unreadable': '无法读取该照片。请重试或手动填写。',
+    'booking.unavailable': '暂时无法连接读取服务，请稍后再试。',
+    'booking.daily_limit': '今天的读取次数已用完，你仍可手动填写。',
     'verse.empty': '写点什么，或添加照片、地点或标签。',
     'verse.not_found': '这条记录已不存在。',
     'verse.forbidden': '你无权修改此内容。',
@@ -215,6 +220,20 @@ export const zh: Strings = {
     backToSignIn: '返回登录',
     needsTheLink:
       '这个页面需要邮件里的链接。如果链接已经有些时候了，请重新申请一个——它们会过期。',
+  },
+
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: '读取预订信息',
+    reading: '正在读取…',
+    sends: '照片将发送给位于美国的 Anthropic 进行读取，最多保留 30 天。',
+    none: '这些照片中没有找到航班或酒店。',
+    check: '已根据照片填写。保存前请核对日期。',
+    checkYear: '已根据照片填写。照片上没有年份，请先核对年份。',
+    places: '你的地点',
+    keep: (place: string) => `将${place}保存为地点`,
+    move: (place: string, from: string) => `从 ${from} 起将我的地点设为${place}`,
+    moveHint: '如果不在那里停留，请取消勾选。',
   },
 
   /** Where the person was over time, and the screen that edits it. */

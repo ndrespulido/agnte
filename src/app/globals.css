@@ -2835,3 +2835,71 @@ button.danger {
   display: block;
   color: var(--color-ink-soft);
 }
+
+.read-booking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xxs) var(--space-sm);
+}
+
+.read-booking small,
+.read-note {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.proposed-places {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.proposed-places legend {
+  padding: 0 0 var(--space-sm);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.proposed-place {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.proposed-place[data-on='false'] {
+  opacity: 0.55;
+}
+
+.proposed-place input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.proposed-place > input:not([type='checkbox']) {
+  grid-column: 2 / -1;
+}
+
+.proposed-place label {
+  min-width: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.proposed-place label:first-of-type {
+  grid-column: 2;
+}
+
+.proposed-place input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}

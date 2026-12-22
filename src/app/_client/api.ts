@@ -1,5 +1,7 @@
 'use client';
 
+import type { Booking } from '@agnte/core';
+
 import { serverSaid } from './locale';
 import { uuidv7 } from '@/shared/kernel/id';
 import { authedFetch } from './session';
@@ -736,3 +738,24 @@ export async function deleteStay(stay: StayView): Promise<void> {
   );
   if (!response.ok) await json(response);
 }
+
+/** Asked once per page load: a key does not appear while someone is writing. */
+let bookingReader: Promise<boolean> | null = null;
+export const canReadBookings = (): Promise<boolean> =>
+  (bookingReader ??= authedFetch('/v1/bookings')
+    .then((r) => json<{ enabled: boolean }>(r))
+    .then((body) => body.enabled)
+    .catch(() => {
+      bookingReader = null;
+      return false;
+    }));
+
+/** Sends these photos to be read. Only ever from a button that says so. */
+export const readBookings = (mediaIds: string[], today: string): Promise<Booking[]> =>
+  authedFetch('/v1/bookings', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ mediaIds, today }),
+  })
+    .then((r) => json<{ bookings: Booking[] }>(r))
+    .then((body) => body.bookings);

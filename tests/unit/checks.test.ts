@@ -30,6 +30,7 @@ describe('runChecks', () => {
       'google-sign-in',
       'backups',
       'place-suggestions',
+      'booking-reader',
       'web-push',
       'deferred-jobs',
     ]);

@@ -348,6 +348,29 @@ and the day you moved shows both: *Recife → Fortaleza*.
 
 Adding and changing places needs a connection.
 
+### Flights and hotels
+Tag a new verse `.flight` or `.hotel` in the form and Agnte offers the details
+that matter: where to, or the check-in and check-out days. Once it knows, it
+says so: **Set my place to Recife from 18 January 2027**. Untick it if you are
+not staying. A verse sent straight from the bar does not move you.
+
+### Reading a booking from a screenshot
+1. Press the plus and add the screenshot, up to four for one trip.
+2. Press **Read the booking**. It fills in the form and lists the places it
+   found, with their dates.
+3. **Check the dates**, correct or untick anything, then **Save**. Nothing is
+   kept before that.
+
+- Changing planes is not counted as a place.
+- Many tickets do not print the year. Agnte then works it out and tells you.
+- Times are kept as printed, in each airport's own time.
+- What you had already typed is not replaced.
+- **The photos are sent to Anthropic, in the US, to be read**, and kept there
+  for up to 30 days. That only happens when you press the button.
+- Up to 20 readings a day. PDFs cannot be read: take a screenshot.
+
+If you do not see the button, reading is switched off on the server.
+
 ## 9. Reminders and notifications
 
 Open **Menu → Reminders**.

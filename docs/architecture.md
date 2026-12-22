@@ -1041,6 +1041,25 @@ event → each module purges its own data (exactly what module boundaries buy yo
 
 **Portability** — the export in §8.5.
 
+**Processors outside the EU.** Reading a booking (§12.5, §13) sends the chosen
+photos to **Anthropic**, checked 2026-12 against its
+[data residency](https://platform.claude.com/docs/en/manage-claude/data-residency)
+and [retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)
+pages:
+
+- **Region:** stored in the US, the only choice offered; inference may run in
+  any region. There is no EU option.
+- **Retention:** API inputs and outputs are deleted within 30 days, and are not
+  used for training without permission.
+- **What is sent:** a re-encoded copy, 1600px at most, without its EXIF; the
+  day's date; no name, email or id. A booking usually shows a passenger's name,
+  which goes with the picture.
+- **When:** only on a press of a button with this written beside it.
+
+Agnte's own erasure cannot reach that copy. It expires by itself. Opening this
+to people beyond the owner needs the processor agreement and a privacy notice
+that names it.
+
 **Data minimization** — structured logging with a redaction allowlist. Request
 bodies are never logged; `xp` text and property values never reach logs.
 
@@ -1534,6 +1553,14 @@ voice notes. The rule is not dropped; it is restated for more than one:
   medical and financial screenshots; the processor, its region and its
   retention are written into §8.7 before the first image leaves.
 
+> **Built 2026-12 for bookings, with two deliberate differences.** The cap is
+> for the **whole app** (20 readings a day), not per user: sign-up is open, so a
+> cap per account caps nothing. And the read is an ordinary request the person
+> waits on, **not a deferred job**: a job would have to store a proposal
+> somewhere, then export it, erase it and expire it, to save a wait of seconds.
+> Nothing read is kept until the form is saved. Voice notes, which are longer,
+> should still be a job.
+
 ### 12.6 Stack
 
 **Kept:** TypeScript, Postgres, the modular monolith and its boundaries, R2,
@@ -1647,10 +1674,24 @@ choice on the form.
 Known limits: stays are written straight to the server, not through the outbox;
 the filter's day is the stored instant's in UTC; and place is still text.
 
-**Next, in order:** `.flight` and `.hotel` verses proposing stays (an arrival
-starts one, the next departure ends it, a layover does not count); then reading
-them off a screenshot, on request only, under §12.5's rules. Times on a booking
-are each airport's local time, which has to be settled there.
+**Bookings propose stays** (`bookings.ts` in `@agnte/core`). An arrival starts
+one, on the day of landing; the next arrival ends it; a stop of under a day
+before the next flight does not count; a hotel has both ends, and replaces the
+flight that led to it. A new `.flight` or `.hotel` verse ticks the move for you,
+since a booking is one; editing an old verse does not.
+
+**Reading a screenshot** (`booking-reader.ts`, `POST /v1/bookings`) only fills
+that same form. The model says what is printed; plain code decides what it
+means, so the places are testable without it. It never overwrites something
+typed. A year the booking does not print is guessed, and the form says so.
+
+**Times stay as printed.** They are each airport's own, and the form's time
+field means the reader's, so 13:00 in Madrid is a detail and the verse gets days
+only. Layovers can still be measured: landing and leaving share one clock.
+
+Known limits: photos only, not PDFs; four at a time; the composer bar sends a
+`.flight` without proposing its place; and deleting a verse keeps the places it
+added.
 
 **Tags became optional in the same change.** A verse needs something in it, not
 a tag in particular. With none it is private, which the resolver already did.
