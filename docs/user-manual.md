@@ -183,8 +183,18 @@ Each attachment appears as a chip above the bar and uploads while you keep
 typing. **The send button waits until uploads finish.** Remove a chip with its
 ×. A refused file's chip shows why.
 
+### Writing more than one line
+The bar **grows as you write**, up to about a third of the screen, then scrolls
+inside itself — so what you have already written stays in view.
+- **Computer:** **Enter** sends, **Shift+Enter** starts a new line.
+- **Phone:** the keyboard's **Enter** starts a new line; send with the round
+  arrow button.
+
+Line breaks are kept in the text bubble shown on the timeline. The note itself
+is read as one paragraph, because the grammar reads words, not lines.
+
 ### Send
-Press the round arrow button (or Enter). The bar clears and the verse appears
+Press the round arrow button (or Enter on a computer). The bar clears and the verse appears
 on the timeline.
 
 ### The plus: continue in the form
@@ -202,7 +212,7 @@ The form has one rounded box per field, with the name inside it:
 
 | Field | Notes |
 |---|---|
-| **Attachments** (at the top of the form) | **Photo library**, **Take a photo or video** (opens the camera on a phone) and **Choose files** — one tap each, no second menu. Photos are shrunk automatically; videos, voice notes and files go up as they are. Chips and thumbnails show what is attached; they sit in **one strip that scrolls sideways**, with voice notes, videos and files shown as tiles with their names. Remove one with its ✕. |
+| **Attachments** (at the top of the form) | **Photo library** (photos *and* videos), **Take a photo or video** (opens the camera on a phone) and **Choose files** — one tap each, no second menu. Photos are shrunk automatically; videos, voice notes and files go up as they are, and a video may be up to 50 MB (a minute of phone video is often more than that, and is refused with the size in the message). **On an iPhone, any of the three icons first shows Apple's own three-choice sheet** (Photo Library, Take Photo or Video, Choose Files) — a web page cannot skip it; the native app will. Chips and thumbnails show what is attached; they sit in **one strip that scrolls sideways**, with voice notes, videos and files shown as tiles with their names. Remove one with its ✕. |
 | **What happened** | The note, below the attachments. Up to 20,000 characters. The box grows with what you write. |
 | **Where** | A place, up to 200 characters. If place suggestions are switched on, they appear as you type. |
 | **Starts / Ends** + times | A date and an **optional** time for each end. Leave the time empty for a whole day. If the start has a time, the end needs one too. A time needs a date. |
@@ -266,6 +276,9 @@ Voice notes are **stored, not transcribed** — see
 
 ## 7. Editing and deleting
 
+### Links
+A web address in a note or in a detail (`https://…` or `www.…`) is shown as a **link** — the site and the start of the path, with the full address behind it. Tapping a link opens it in a **new tab** and does not open the editor; tapping anywhere else on the verse still edits it. Long values wrap instead of running off the screen. Only `http` and `https` addresses become links; anything else stays plain text.
+
 ### Tap to edit
 **Tapping a verse on the timeline opens it straight in the editor, on the part
 you tapped:**
@@ -283,8 +296,7 @@ Change what you want and press **Save**. Cancel (or **Esc**) closes it with no
 change.
 
 ### Delete
-Inside the editor, the **bin icon** at the left of the buttons starts a delete.
-You are asked once more ("Delete for good") before anything happens.
+Inside the editor, a full-width **Delete** button sits at the very bottom, under Save and set apart by a line. Tap it and you are asked once more — **Cancel** or **Delete for good** — before anything happens. The row leaves the timeline straight away.
 
 ### If it changed somewhere else
 If you edit a verse on your phone and your laptop at once, the second save is

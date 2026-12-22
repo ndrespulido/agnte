@@ -13,6 +13,7 @@ import {
 import {
   fetchDeepTime,
   fetchTimeline,
+  fetchVerse,
   type DeepTimeEventView,
   type VerseView,
 } from './api';
@@ -27,6 +28,7 @@ import {
 } from '@agnte/core';
 import { isImage, OtherMedia } from './Attachments';
 import { Lightbox } from './Lightbox';
+import { Linked } from './Linked';
 import { withPending, type TimelineVerse } from './pending';
 import { emptyMessage, showsCatalogue } from './timeline-filter';
 import { useStrings } from './locale';
@@ -499,6 +501,123 @@ export function Timeline({
     outboxSnapshot,
     serverOutboxSnapshot,
   );
+
+  /**
+   * Reconcile the loaded list with writes that have just reached the server.
+   *
+   * While a write waits in the queue, `withPending` draws it over the list: a
+   * new verse is added, an edit replaces its row, a delete hides it. When the
+   * write goes through, the queue entry disappears and the overlay with it —
+   * leaving whatever the list was fetched with. That is the old copy for an
+   * edit, nothing at all for a new verse (which then simply vanished until a
+   * reload), and the deleted verse again for a delete.
+   *
+   * So when an entry leaves the queue *without being blocked*, the list is
+   * brought up to date by hand: a delete is dropped, and a create or edit is
+   * fetched and put in its place. A blocked entry that leaves was discarded:
+   * nothing happened, and the list is already right.
+   *
+   * Deliberately not a refetch of the whole timeline. That is what raced the
+   * write in the first place — it can be answered before the server has the
+   * change — and it would also throw away the reader's position.
+   */
+  const writes = useRef(new Map<string, { kind: string; state: string }>());
+  const view = useRef({ pastDone, futureDone, filtered: false, anchor });
+  useEffect(() => {
+    view.current = {
+      pastDone,
+      futureDone,
+      // A filtered view is not the whole timeline, and a verse that has just
+      // been written may not belong in it; the reload a filter change does
+      // already decides that.
+      filtered: tags.length > 0 || settledText.trim() !== '' || narrowed,
+      anchor,
+    };
+  });
+  useEffect(() => {
+    const now = new Map<string, { kind: string; state: string }>();
+    for (const entry of queued) {
+      const op = entry.op;
+      if (
+        op.kind === 'create-verse' ||
+        op.kind === 'update-verse' ||
+        op.kind === 'delete-verse'
+      ) {
+        now.set(op.verseId, { kind: op.kind, state: entry.state });
+      }
+    }
+    const left = [...writes.current].filter(
+      ([id, w]) => !now.has(id) && w.state !== 'blocked',
+    );
+    writes.current = now;
+
+    for (const [id, write] of left) {
+      if (write.kind === 'delete-verse') {
+        setPast((current) => current.filter((verse) => verse.id !== id));
+        setFuture((current) => current.filter((verse) => verse.id !== id));
+        continue;
+      }
+      void fetchVerse(id)
+        .then((fresh) => {
+          const {
+            pastDone: pDone,
+            futureDone: fDone,
+            filtered,
+            anchor: at,
+          } = view.current;
+          const position = timelinePosition(fresh);
+          const side =
+            position <=
+            timelinePosition({
+              eventStart: at.toISOString(),
+              eventPrecision: 'minute',
+              deepTimeYears: null,
+              createdAt: at.toISOString(),
+            });
+
+          // In place if it is already loaded, wherever it now belongs.
+          // Otherwise only if it falls inside what has been loaded — outside
+          // it, paging will deliver it, and adding it now would deliver it
+          // twice.
+          const place = (
+            current: VerseView[],
+            mine: boolean,
+            done: boolean,
+            oldestFirst: boolean,
+          ): VerseView[] => {
+            const had = current.some((verse) => verse.id === id);
+            const without = current.filter((verse) => verse.id !== id);
+            if (!mine) return without;
+            const edge = without.at(-1);
+            const inside =
+              had ||
+              (!filtered &&
+                (done ||
+                  edge === undefined ||
+                  (oldestFirst
+                    ? position >= timelinePosition(edge)
+                    : position <= timelinePosition(edge))));
+            if (!inside) return without;
+            // Kept in the order the pages arrive in — newest first for the
+            // past, nearest first for the future — because the end of each
+            // list is read as "the oldest loaded" and "the furthest loaded".
+            const at = without.findIndex((verse) =>
+              oldestFirst
+                ? timelinePosition(verse) < position
+                : timelinePosition(verse) > position,
+            );
+            return at === -1
+              ? [...without, fresh]
+              : [...without.slice(0, at), fresh, ...without.slice(at)];
+          };
+          setPast((current) => place(current, side, pDone, true));
+          setFuture((current) => place(current, !side, fDone, false));
+        })
+        // The list is merely a little stale until the next load; nothing here
+        // is worth interrupting anyone for.
+        .catch(() => undefined);
+    }
+  }, [queued]);
 
   /**
    * The server's rows with the queue laid over them.
@@ -995,7 +1114,7 @@ function VerseRow({
 
         {verse.xp ? (
           <p className="verse-xp" data-field="xp">
-            {verse.xp}
+            <Linked text={verse.xp} />
           </p>
         ) : null}
 
@@ -1010,7 +1129,9 @@ function VerseRow({
             {Object.entries(verse.properties).map(([key, value]) => (
               <div key={key} data-field={`detail:${key}`}>
                 <dt>{key.replace(/-/g, ' ')}</dt>
-                <dd>{value}</dd>
+                <dd>
+                  <Linked text={value} />
+                </dd>
               </div>
             ))}
           </dl>
