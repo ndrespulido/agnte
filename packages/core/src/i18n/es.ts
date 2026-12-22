@@ -73,7 +73,6 @@ export const es: Strings = {
     placeholder: 'Escribe un verso — .etiqueta, clave: valor',
     send: 'Añadir este verso',
     openForm: 'Añadir con el formulario',
-    needsTag: 'Añade una etiqueta para guardarlo, como .viajes',
     notUnderstood: 'No entendido, se guarda tal cual:',
     newTag: 'nueva',
     understood: 'Lo que agnte entendió',
@@ -109,7 +108,7 @@ export const es: Strings = {
       'Ese inicio de sesión con Google caducó. Empieza de nuevo.',
     unauthenticated: 'Tu sesión ha terminado. Inicia sesión de nuevo.',
     rate_limited: 'Demasiadas solicitudes. Inténtalo de nuevo en un momento.',
-    'verse.no_tags': 'Un verso necesita al menos una etiqueta.',
+    'verse.empty': 'Escribe algo, o añade una foto, un lugar o una etiqueta.',
     'verse.not_found': 'Ese verso ya no existe.',
     'verse.forbidden': 'No puedes cambiar eso.',
     'verse.version_conflict':
@@ -307,7 +306,6 @@ export const es: Strings = {
     label: 'Verso',
     stillProcessing: 'Procesando…',
     photoUnprocessable: 'No se ha podido procesar esta foto.',
-    needsATag: 'Un verso necesita al menos una etiqueta.',
     ratingRange: 'La valoración es un número del 0 al 10.',
     couldNotSave: 'No se ha podido guardar.',
     couldNotLoadTags: 'No se han podido cargar tus etiquetas.',
@@ -329,7 +327,7 @@ export const es: Strings = {
   tags: {
     heading: 'Etiquetas',
     couldNotLoad: 'No se han podido cargar las etiquetas.',
-    none: 'Todavía no hay etiquetas. Cada verso necesita al menos una, así que la primera que añadas aparecerá aquí.',
+    none: 'Todavía no hay etiquetas. Añade una a un verso y aparecerá aquí.',
   },
 
   dashboard: {

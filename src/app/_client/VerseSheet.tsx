@@ -450,11 +450,6 @@ export function VerseSheet({
       if (created.length > 0) setTags((current) => [...current, ...created]);
       setNewTag('');
 
-      if (tagIds.length === 0) {
-        setError(s.verse.needsATag);
-        return;
-      }
-
       /*
        * The date, as the three things the API takes: start, end, precision.
        *

@@ -45,10 +45,32 @@ describe('createVerse', () => {
     expect(verse.mediaIds).toEqual([]);
   });
 
-  it('refuses a verse with no tags', () => {
-    const result = createVerse({ ownerId: 'u1', tagIds: [], clock: fixedClock(AT) });
-    expect(result.ok).toBe(false);
-    expect(!result.ok && result.error.code).toBe(VerseErrorCode.NoTags);
+  it.each([
+    { xp: 'Coffee' },
+    { location: 'Olinda' },
+    { rating: 0 },
+    { properties: { seat: '4A' } },
+    { mediaIds: ['m1'] },
+  ])('needs no tag when it says something: %j', (content) => {
+    const result = createVerse({
+      ownerId: 'u1',
+      tagIds: [],
+      ...content,
+      clock: fixedClock(AT),
+    });
+    expect(result.ok && result.value.tagIds).toEqual([]);
+  });
+
+  it('refuses a verse with nothing in it at all', () => {
+    for (const blank of [{}, { xp: '   ' }]) {
+      const result = createVerse({
+        ownerId: 'u1',
+        tagIds: [],
+        ...blank,
+        clock: fixedClock(AT),
+      });
+      expect(!result.ok && result.error.code).toBe(VerseErrorCode.Empty);
+    }
   });
 
   it("leaves visibility null so it inherits, rather than freezing today's answer", () => {
@@ -438,9 +460,23 @@ describe('applyChanges', () => {
     expect(cleared.rating).toBe(null);
   });
 
-  it('refuses to leave a verse with no tags', () => {
-    const result = applyChanges(base(), { tagIds: [] }, fixedClock(AT));
-    expect(!result.ok && result.error.code).toBe(VerseErrorCode.NoTags);
+  it('lets the last tag go, but not the last of everything', () => {
+    const kept = applyChanges(base(), { tagIds: [], xp: 'still here' }, fixedClock(AT));
+    expect(kept.ok && kept.value.tagIds).toEqual([]);
+
+    const blank = applyChanges(
+      base(),
+      {
+        tagIds: [],
+        xp: null,
+        location: null,
+        rating: null,
+        properties: {},
+        mediaIds: [],
+      },
+      fixedClock(AT),
+    );
+    expect(!blank.ok && blank.error.code).toBe(VerseErrorCode.Empty);
   });
 
   it('swaps a calendar placement for deep time cleanly', () => {

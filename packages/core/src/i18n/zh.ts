@@ -84,7 +84,6 @@ export const zh: Strings = {
     placeholder: '写一条记录 — .标签，键: 值',
     send: '添加这条记录',
     openForm: '用表单添加',
-    needsTag: '添加一个标签才能保存，例如 .travel',
     notUnderstood: '未能理解，按原样保留：',
     newTag: '新',
     understood: 'agnte 的理解',
@@ -114,7 +113,7 @@ export const zh: Strings = {
     'identity.oauth_state_invalid': 'Google 登录已过期。请重新开始。',
     unauthenticated: '会话已结束。请重新登录。',
     rate_limited: '请求过于频繁。请稍后再试。',
-    'verse.no_tags': '一条记录至少需要一个标签。',
+    'verse.empty': '写点什么，或添加照片、地点或标签。',
     'verse.not_found': '这条记录已不存在。',
     'verse.forbidden': '你无权修改此内容。',
     'verse.version_conflict': '此内容已在别处被修改。请刷新后重试。',
@@ -299,7 +298,6 @@ export const zh: Strings = {
     label: '记录',
     stillProcessing: '处理中…',
     photoUnprocessable: '这张照片无法处理。',
-    needsATag: '一条记录至少需要一个标签。',
     ratingRange: '评分是 0 到 10 之间的数字。',
     couldNotSave: '保存失败。',
     couldNotLoadTags: '标签加载失败。',
@@ -321,7 +319,7 @@ export const zh: Strings = {
   tags: {
     heading: '标签',
     couldNotLoad: '标签加载失败。',
-    none: '还没有标签。每条记录至少需要一个，所以你添加的第一个会出现在这里。',
+    none: '还没有标签。给一条记录添加标签后，它会出现在这里。',
   },
 
   dashboard: {

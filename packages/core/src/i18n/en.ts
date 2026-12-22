@@ -77,7 +77,6 @@ export const en = {
     placeholder: 'Write a verse — .tag, key: value',
     send: 'Add this verse',
     openForm: 'Add with the form',
-    needsTag: 'Add a tag to save this, like .travel',
     notUnderstood: 'Not understood, kept as written:',
     newTag: 'new',
     understood: 'What agnte understood',
@@ -110,7 +109,7 @@ export const en = {
     'identity.oauth_state_invalid': 'That Google sign-in expired. Start again.',
     unauthenticated: 'Your session has ended. Sign in again.',
     rate_limited: 'Too many requests. Try again shortly.',
-    'verse.no_tags': 'A verse needs at least one tag.',
+    'verse.empty': 'Write something, or add a photo, a place or a tag.',
     'verse.not_found': 'That verse no longer exists.',
     'verse.forbidden': 'You cannot change that.',
     'verse.version_conflict': 'This was changed somewhere else. Reload and try again.',
@@ -304,7 +303,6 @@ export const en = {
     label: 'Verse',
     stillProcessing: 'Still processing…',
     photoUnprocessable: 'This photo could not be processed.',
-    needsATag: 'A verse needs at least one tag.',
     ratingRange: 'A rating is a number from 0 to 10.',
     couldNotSave: 'Could not save.',
     couldNotLoadTags: 'Could not load your tags.',
@@ -326,7 +324,7 @@ export const en = {
   tags: {
     heading: 'Tags',
     couldNotLoad: 'Could not load tags.',
-    none: 'No tags yet. Every verse needs at least one, so the first one you add will show up here.',
+    none: 'No tags yet. Add one to a verse and it will show up here.',
   },
 
   dashboard: {

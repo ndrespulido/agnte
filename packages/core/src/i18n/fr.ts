@@ -77,7 +77,6 @@ export const fr: Strings = {
     placeholder: 'Écrivez un verset — .étiquette, clé: valeur',
     send: 'Ajouter ce verset',
     openForm: 'Ajouter avec le formulaire',
-    needsTag: 'Ajoutez une étiquette pour l’enregistrer, comme .voyage',
     notUnderstood: 'Non compris, conservé tel quel :',
     newTag: 'nouvelle',
     understood: 'Ce qu’agnte a compris',
@@ -111,7 +110,8 @@ export const fr: Strings = {
     'identity.oauth_state_invalid': 'Cette connexion Google a expiré. Recommencez.',
     unauthenticated: 'Votre session a pris fin. Reconnectez-vous.',
     rate_limited: 'Trop de requêtes. Réessayez dans un instant.',
-    'verse.no_tags': 'Un verset a besoin d’au moins une étiquette.',
+    'verse.empty':
+      'Écrivez quelque chose, ou ajoutez une photo, un lieu ou une étiquette.',
     'verse.not_found': 'Ce verset n’existe plus.',
     'verse.forbidden': 'Vous ne pouvez pas modifier cela.',
     'verse.version_conflict': 'Ceci a été modifié ailleurs. Rechargez et réessayez.',
@@ -307,7 +307,6 @@ export const fr: Strings = {
     label: 'Verset',
     stillProcessing: 'Traitement en cours…',
     photoUnprocessable: "Cette photo n'a pas pu être traitée.",
-    needsATag: "Un verset a besoin d'au moins une étiquette.",
     ratingRange: 'La note est un nombre de 0 à 10.',
     couldNotSave: "L'enregistrement n'a pas abouti.",
     couldNotLoadTags: "Vos étiquettes n'ont pas pu être chargées.",
@@ -329,7 +328,7 @@ export const fr: Strings = {
   tags: {
     heading: 'Étiquettes',
     couldNotLoad: "Les étiquettes n'ont pas pu être chargées.",
-    none: "Aucune étiquette pour l'instant. Chaque verset en a besoin d'au moins une, donc la première que vous ajouterez apparaîtra ici.",
+    none: 'Aucune étiquette pour l’instant. Ajoutez-en une à un verset et elle apparaîtra ici.',
   },
 
   dashboard: {

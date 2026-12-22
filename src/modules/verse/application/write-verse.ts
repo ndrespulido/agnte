@@ -24,7 +24,6 @@ import {
   dateInvalid,
   forbidden,
   mediaNotFound,
-  noTags,
   tagNotFound,
   verseIdTaken,
   versionConflict,
@@ -211,8 +210,6 @@ export async function createVerseFor(
   input: CreateVerseInput,
   deps: WriteDeps,
 ): Promise<Result<Verse, DomainError>> {
-  if (input.tagIds.length === 0) return err(noTags());
-
   // Every tag must be one of the caller's own. `findManyByIds` is scoped to the
   // owner, so a request naming someone else's tag comes back short — and short
   // is refused rather than silently dropping the tag, which would file the
@@ -260,7 +257,6 @@ export async function updateVerseFor(
   if (!existing || existing.ownerId !== input.ownerId) return err(forbidden());
 
   if (input.tagIds !== undefined) {
-    if (input.tagIds.length === 0) return err(noTags());
     const owned = await deps.tags.findManyByIds(input.ownerId, input.tagIds);
     if (owned.length !== new Set(input.tagIds).size) return err(tagNotFound());
   }

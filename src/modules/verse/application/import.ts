@@ -298,11 +298,6 @@ export async function importVerses(
       return named === null ? null : (tagIdMap.get(named) ?? named);
     });
 
-    if (tagIds.length === 0) {
-      rejected.push({ what: `verse ${label}`, why: 'It carries no tags.' });
-      continue;
-    }
-
     // Anything that did not come out of this document and is not an id at all
     // cannot be looked up, and passing it to a query would fail the whole
     // import on a cast rather than this one row.
