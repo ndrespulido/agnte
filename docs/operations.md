@@ -1442,6 +1442,47 @@ Proving the rest needs a real phone:
 
 ---
 
+## 2n. Reading bookings (Claude)
+
+The "Read the booking" button. Off until the key exists, production only,
+metered. Nothing else depends on it.
+
+1. In the [Claude Console](https://platform.claude.com/), create a workspace
+   called `agnte`, set a **monthly spend limit** on it, and create an API key
+   in it. This bill is separate from Google Cloud's, so the kill switch does
+   not cover it: the limit here is the hard stop.
+2. Store the key. It is asked for without being shown or kept in the shell's
+   history:
+
+```bash
+read -rsp 'Anthropic API key: ' KEY; echo
+printf '%s' "$KEY" | gcloud secrets create agnte-anthropic-api-key \
+  --replication-policy=automatic --data-file=- --project=agnte-prod
+unset KEY
+
+gcloud secrets add-iam-policy-binding agnte-anthropic-api-key --project=agnte-prod \
+  --member=serviceAccount:agnte-runtime@agnte-prod.iam.gserviceaccount.com \
+  --role=roles/secretmanager.secretAccessor
+gcloud secrets add-iam-policy-binding agnte-anthropic-api-key --project=agnte-prod \
+  --member=serviceAccount:agnte-deployer@agnte-prod.iam.gserviceaccount.com \
+  --role=roles/secretmanager.viewer
+```
+
+3. Deploy. `/v1/health` then says `booking-reader: ok`, which means the key is
+   mounted, not that Anthropic accepts it: a real reading is the only proof.
+
+To rotate, use `gcloud secrets versions add` in place of `create`, then deploy.
+To switch it off, delete the secret and deploy.
+
+The cap is `ai.read-booking` in `shared/infra/rate-limit.ts`: 20 readings a day
+for the whole app, since sign-up is open and a cap per person would cap nothing.
+A reading should cost about $0.02, so the cap is about $12 a month if used up
+every day. The most one can cost is nearer $0.12 (four photos and the longest
+answer allowed), which is why the spend limit in step 1 is not optional. $15 is
+enough.
+
+---
+
 ## 3. Cost controls
 
 ### What actually protects the project

@@ -99,6 +99,12 @@ const schema = z.object({
   GOOGLE_PLACES_API_KEY: z.string().min(1).optional(),
 
   /**
+   * Claude, for reading bookings off screenshots. Metered, like Places, and
+   * off when unset (architecture.md §12.5).
+   */
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
+
+  /**
    * Web Push (architecture.md §8.4). All three or none.
    *
    * Unset means reminders go by email only, which is the correct state locally

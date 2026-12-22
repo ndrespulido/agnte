@@ -164,17 +164,6 @@ export interface VerseRepository {
   /** Every tag on a verse, for resolving inherited visibility. */
   tagsOf(verseId: string): Promise<Tag[]>;
 
-  /**
-   * How many verses would be left with no tags if this tag were deleted.
-   *
-   * The counterpart to the missing CHECK: "a verse has at least one tag" cannot
-   * be a database constraint, and `ON DELETE CASCADE` on the join table is
-   * perfectly happy to strip a verse's last tag. So the application asks first.
-   * A count rather than a boolean because the answer is worth telling the user —
-   * "3 verses have only this tag" is actionable where "cannot delete" is not.
-   */
-  countVersesOnlyTaggedWith(tagId: string): Promise<number>;
-
   /** Tags for many verses at once, keyed by verse id — the timeline's N+1 guard. */
   tagsOfMany(verseIds: readonly string[]): Promise<Map<string, Tag[]>>;
 }

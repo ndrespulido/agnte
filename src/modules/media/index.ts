@@ -13,6 +13,7 @@
  */
 
 export { handleDevMediaDownload, handleDevMediaUpload } from './api/dev-storage-routes';
+export { handleBookingReaderStatus, handleReadBookings } from './api/booking-routes';
 export { handleThumbnailJob } from './api/internal-routes';
 export {
   handleConfirmUpload,

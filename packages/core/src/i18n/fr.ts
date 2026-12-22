@@ -77,7 +77,6 @@ export const fr: Strings = {
     placeholder: 'Écrivez un verset — .étiquette, clé: valeur',
     send: 'Ajouter ce verset',
     openForm: 'Ajouter avec le formulaire',
-    needsTag: 'Ajoutez une étiquette pour l’enregistrer, comme .voyage',
     notUnderstood: 'Non compris, conservé tel quel :',
     newTag: 'nouvelle',
     understood: 'Ce qu’agnte a compris',
@@ -111,7 +110,18 @@ export const fr: Strings = {
     'identity.oauth_state_invalid': 'Cette connexion Google a expiré. Recommencez.',
     unauthenticated: 'Votre session a pris fin. Reconnectez-vous.',
     rate_limited: 'Trop de requêtes. Réessayez dans un instant.',
-    'verse.no_tags': 'Un verset a besoin d’au moins une étiquette.',
+    'verse.stay_invalid':
+      'Ce lieu n’est pas valide. Il lui faut un nom, un jour de début et une fin qui ne le précède pas.',
+    'verse.stay_not_found': 'Ce lieu n’existe plus.',
+    'booking.not_configured': 'La lecture des réservations n’est pas activée.',
+    'booking.photo_not_found': 'Cette photo est introuvable. Ajoutez-la de nouveau.',
+    'booking.unreadable':
+      'Cette photo n’a pas pu être lue. Réessayez, ou remplissez à la main.',
+    'booking.unavailable': 'Le lecteur est injoignable. Réessayez dans un instant.',
+    'booking.daily_limit':
+      'C’est tout pour les lectures d’aujourd’hui. Vous pouvez remplir à la main.',
+    'verse.empty':
+      'Écrivez quelque chose, ou ajoutez une photo, un lieu ou une étiquette.',
     'verse.not_found': 'Ce verset n’existe plus.',
     'verse.forbidden': 'Vous ne pouvez pas modifier cela.',
     'verse.version_conflict': 'Ceci a été modifié ailleurs. Rechargez et réessayez.',
@@ -223,9 +233,43 @@ export const fr: Strings = {
       'Cette page a besoin du lien reçu par e-mail. Demandez-en un nouveau si celui-ci est ancien — ils expirent.',
   },
 
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: 'Lire la réservation',
+    reading: 'Lecture…',
+    sends:
+      'Envoie les photos à Anthropic, aux États-Unis, pour les lire. Elles y sont gardées 30 jours au plus.',
+    none: 'Aucun vol ni hôtel trouvé sur ces photos.',
+    check: 'Rempli à partir de la photo. Vérifiez les dates avant d’enregistrer.',
+    checkYear:
+      'Rempli à partir de la photo. L’année n’y figure pas : vérifiez-la d’abord.',
+    places: 'Vos lieux',
+    keep: (place: string) => `Enregistrer ${place} comme lieu`,
+    move: (place: string, from: string) => `Me situer à ${place} à partir du ${from}`,
+    moveHint: 'Décochez si vous n’y restez pas.',
+  },
+
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: 'Lieux',
+    explain: 'Où vous étiez, et quand. Le dernier lieu vaut jusqu’au début du suivant.',
+    add: 'Ajouter un lieu',
+    place: 'Lieu',
+    from: 'Du',
+    to: 'Au',
+    endHint: 'Laissez la fin vide si vous y êtes encore, ou si vous ne savez pas.',
+    unknown: 'Inconnu',
+    since: (day: string) => `depuis le ${day}`,
+    couldNotLoad: 'Impossible de charger vos lieux.',
+    couldNotSave: 'Impossible d’enregistrer ce lieu.',
+    stayHere: 'Je reste ici à partir de ce jour',
+    stayHereHint: 'Sinon, le lieu ne vaut que pour ce verset.',
+  },
+
   menu: {
     label: 'Menu',
     tags: 'Étiquettes',
+    places: 'Lieux',
     reminders: 'Rappels',
     password: 'Mot de passe',
     yourData: 'Vos données',
@@ -307,7 +351,6 @@ export const fr: Strings = {
     label: 'Verset',
     stillProcessing: 'Traitement en cours…',
     photoUnprocessable: "Cette photo n'a pas pu être traitée.",
-    needsATag: "Un verset a besoin d'au moins une étiquette.",
     ratingRange: 'La note est un nombre de 0 à 10.',
     couldNotSave: "L'enregistrement n'a pas abouti.",
     couldNotLoadTags: "Vos étiquettes n'ont pas pu être chargées.",
@@ -329,7 +372,7 @@ export const fr: Strings = {
   tags: {
     heading: 'Étiquettes',
     couldNotLoad: "Les étiquettes n'ont pas pu être chargées.",
-    none: "Aucune étiquette pour l'instant. Chaque verset en a besoin d'au moins une, donc la première que vous ajouterez apparaîtra ici.",
+    none: 'Aucune étiquette pour l’instant. Ajoutez-en une à un verset et elle apparaîtra ici.',
   },
 
   dashboard: {

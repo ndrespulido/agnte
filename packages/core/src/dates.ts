@@ -109,6 +109,14 @@ function partsOf(placement: Extract<Placement, { kind: 'date' }>): CalendarParts
   };
 }
 
+/** The calendar day a verse is filed under, `YYYY-MM-DD`. Null off the calendar. */
+export function dayOf(placement: Placement): string | null {
+  if (placement.kind !== 'date') return null;
+  const { year, month, date } = partsOf(placement);
+  const pad = (n: number, width: number) => String(n).padStart(width, '0');
+  return `${pad(year, 4)}-${pad(month + 1, 2)}-${pad(date, 2)}`;
+}
+
 /**
  * Where a verse sits on the timeline, in years from 2000 — the same number the
  * server stores as `timeline_years`, with one deliberate difference for a day

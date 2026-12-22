@@ -316,11 +316,13 @@ describe.skipIf(!DATABASE_URL)('import', () => {
         { name: '' },
         { name: 'wrong-visibility', visibility: 'everyone' },
       ],
-      verses: [{ xp: 'no tags on me', tag_ids: [] }],
+      verses: [{ xp: 'no tags on me', tag_ids: [] }, { tag_ids: [] }],
     });
     const summary = (await response.json()) as Summary;
 
     expect(summary.tags).toBe(1);
+    // Untagged is fine; blank is not.
+    expect(summary.verses).toBe(1);
     expect(summary.rejected).toHaveLength(3);
     // The refused visibility names itself rather than being silently defaulted.
     expect(summary.rejected.some((r) => r.why.includes('not a visibility'))).toBe(true);

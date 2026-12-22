@@ -1,5 +1,7 @@
 'use client';
 
+import type { Booking } from '@agnte/core';
+
 import { serverSaid } from './locale';
 import { uuidv7 } from '@/shared/kernel/id';
 import { authedFetch } from './session';
@@ -694,3 +696,66 @@ export interface PushTestResult {
 
 export const sendTestPush = (): Promise<PushTestResult> =>
   authedFetch('/v1/push/test', { method: 'POST' }).then((r) => json<PushTestResult>(r));
+
+/** A place the person was in, from one day to another (architecture.md §13). */
+export interface StayView {
+  id: string;
+  place: string;
+  startDay: string;
+  endDay: string | null;
+  version: number;
+}
+
+type StayFields = Pick<StayView, 'place' | 'startDay' | 'endDay'>;
+
+export const fetchStays = (): Promise<StayView[]> =>
+  authedFetch('/v1/stays')
+    .then((r) => json<{ stays: StayView[] }>(r))
+    .then((body) => body.stays);
+
+/** Sent straight away, not queued: places are edited at a desk, not in a tunnel. */
+export const createStay = (fields: StayFields): Promise<StayView> =>
+  authedFetch('/v1/stays', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'idempotency-key': crypto.randomUUID(),
+    },
+    body: JSON.stringify(fields),
+  }).then((r) => json<StayView>(r));
+
+export const updateStay = (stay: StayView, fields: StayFields): Promise<StayView> =>
+  authedFetch(`/v1/stays/${stay.id}`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...fields, expectedVersion: stay.version }),
+  }).then((r) => json<StayView>(r));
+
+export async function deleteStay(stay: StayView): Promise<void> {
+  const response = await authedFetch(
+    `/v1/stays/${stay.id}?expectedVersion=${stay.version}`,
+    { method: 'DELETE' },
+  );
+  if (!response.ok) await json(response);
+}
+
+/** Asked once per page load: a key does not appear while someone is writing. */
+let bookingReader: Promise<boolean> | null = null;
+export const canReadBookings = (): Promise<boolean> =>
+  (bookingReader ??= authedFetch('/v1/bookings')
+    .then((r) => json<{ enabled: boolean }>(r))
+    .then((body) => body.enabled)
+    .catch(() => {
+      bookingReader = null;
+      return false;
+    }));
+
+/** Sends these photos to be read. Only ever from a button that says so. */
+export const readBookings = (mediaIds: string[], today: string): Promise<Booking[]> =>
+  authedFetch('/v1/bookings', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ mediaIds, today }),
+  })
+    .then((r) => json<{ bookings: Booking[] }>(r))
+    .then((body) => body.bookings);

@@ -2733,3 +2733,173 @@ button.danger {
   outline-offset: 3px;
   border-radius: 2px;
 }
+
+/* The place beside a day: quiet, and never the reason a heading wraps. */
+.section-date {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.section-place {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.place-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.place-rows > li {
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.place-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xxs) var(--space-md);
+  width: 100%;
+  min-height: var(--size-control);
+  padding: var(--space-md) 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.place-when,
+.place-gap {
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-soft);
+}
+
+.place-gap {
+  padding: var(--space-sm) 0;
+  font-style: italic;
+}
+
+.place-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md) 0;
+}
+
+.place-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-sm);
+}
+
+.place-delete {
+  margin-right: auto;
+  color: var(--color-failed);
+}
+
+.where-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.stay-here {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.stay-here input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.stay-here small {
+  display: block;
+  color: var(--color-ink-soft);
+}
+
+.read-booking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xxs) var(--space-sm);
+}
+
+.read-booking small,
+.read-note {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.proposed-places {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.proposed-places legend {
+  padding: 0 0 var(--space-sm);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.proposed-place {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.proposed-place[data-on='false'] {
+  opacity: 0.55;
+}
+
+.proposed-place input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.proposed-place > input:not([type='checkbox']) {
+  grid-column: 2 / -1;
+}
+
+.proposed-place label {
+  min-width: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.proposed-place label:first-of-type {
+  grid-column: 2;
+}
+
+.proposed-place input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}

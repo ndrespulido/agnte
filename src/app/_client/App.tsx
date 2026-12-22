@@ -8,6 +8,8 @@ import { Timeline } from './Timeline';
 import { VerseDetail } from './VerseDetail';
 import { ChangePassword } from './ChangePassword';
 import { Tags } from './Tags';
+import { Places } from './Places';
+import { forgetStays, refreshStays } from './stay-store';
 import { Dashboard } from './Dashboard';
 import { Menu } from './Menu';
 import { Reminders } from './Reminders';
@@ -131,7 +133,11 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
    * a re-render or a second sign-in does not start a second loop.
    */
   useEffect(() => {
-    if (session === 'signed-in') startSync();
+    if (session === 'signed-in') {
+      startSync();
+      // Quietly: without them the timeline is only missing its place names.
+      refreshStays().catch(() => undefined);
+    } else forgetStays();
   }, [session]);
 
   /**
@@ -211,6 +217,7 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
    */
   const [menuOpen, setMenuOpen] = useState(false);
   const [browsingTags, setBrowsingTags] = useState(false);
+  const [browsingPlaces, setBrowsingPlaces] = useState(false);
 
   /**
    * The tags the timeline is narrowed to. Empty is the whole timeline.
@@ -572,6 +579,10 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
             setMenuOpen(false);
             setBrowsingTags(true);
           }}
+          onPlaces={() => {
+            setMenuOpen(false);
+            setBrowsingPlaces(true);
+          }}
           onReminders={() => {
             setMenuOpen(false);
             setBrowsingReminders(true);
@@ -613,6 +624,8 @@ export function App({ googleEnabled }: { googleEnabled: boolean }) {
           }}
         />
       ) : null}
+
+      {browsingPlaces ? <Places onClose={() => setBrowsingPlaces(false)} /> : null}
 
       {browsingTags ? (
         <Tags

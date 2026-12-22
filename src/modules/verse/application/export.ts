@@ -14,6 +14,7 @@ export interface VerseExport {
   readonly verses: unknown[];
   readonly tags: unknown[];
   readonly shares: unknown[];
+  readonly stays: unknown[];
 }
 
 export async function exportForUser(userId: string): Promise<VerseExport> {
@@ -31,6 +32,13 @@ export async function exportForUser(userId: string): Promise<VerseExport> {
       FROM verse.verse v
      WHERE v.owner_id = ${userId}::uuid
      ORDER BY v.created_at ASC
+  `;
+
+  const stays = await db.$queryRaw<unknown[]>`
+    SELECT id, place, start_day::text, end_day::text, created_at, updated_at
+      FROM verse.stay
+     WHERE owner_id = ${userId}::uuid
+     ORDER BY stay.start_day ASC, id ASC
   `;
 
   const tags = await db.$queryRaw<unknown[]>`
@@ -62,5 +70,5 @@ export async function exportForUser(userId: string): Promise<VerseExport> {
      WHERE v.owner_id = ${userId}::uuid
   `;
 
-  return { verses, tags, shares };
+  return { verses, tags, shares, stays };
 }

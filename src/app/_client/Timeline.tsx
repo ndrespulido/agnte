@@ -19,10 +19,12 @@ import {
 } from './api';
 import { clearTokens, NotSignedIn } from './session';
 import {
+  dayOf,
   deepTimeLabel,
   headerLabel,
   placementOf,
   sectionKey,
+  stayOn,
   timeLabel,
   timelinePosition,
 } from '@agnte/core';
@@ -32,6 +34,7 @@ import { Linked } from './Linked';
 import { withPending, type TimelineVerse } from './pending';
 import { emptyMessage, showsCatalogue } from './timeline-filter';
 import { useStrings } from './locale';
+import { useStays } from './stay-store';
 import type { Strings } from '@agnte/core';
 import {
   discard,
@@ -68,6 +71,8 @@ import {
 interface Section {
   key: string;
   label: string;
+  /** The calendar day, or null off the calendar. */
+  day: string | null;
   verses: TimelineVerse[];
 }
 
@@ -683,13 +688,43 @@ export function Timeline({
    * and the order `withPending` sorts by; turning it over here, once, keeps
    * the flip in one place rather than in every loader.
    */
-  const shown = useMemo(
-    () =>
-      sections
-        .map((section) => ({ ...section, verses: [...section.verses].reverse() }))
-        .reverse(),
-    [sections],
-  );
+  const stays = useStays();
+  const shown = useMemo(() => {
+    /*
+     * Each day carries where the person was. On the day it changes, both:
+     * "Recife → Fortaleza". On the heading's own line rather than a row of its
+     * own, because places arrive after the page has been centred on today and
+     * a new row above it would push everything down.
+     */
+    const placed = sections
+      .map((section) => ({
+        ...section,
+        verses: [...section.verses].reverse(),
+        // The city is enough here; "Bogotá, Colombia" is what the list is for.
+        at:
+          section.day === null
+            ? undefined
+            : (stayOn(stays, section.day)?.place.split(',')[0] ?? null),
+      }))
+      .reverse();
+    if (stays.length === 0) return placed.map((section) => ({ ...section, place: null }));
+
+    return placed.map((section, index) => {
+      if (section.at === undefined) return { ...section, place: null };
+      const before = placed
+        .slice(0, index)
+        .filter((other) => other.at !== undefined)
+        .at(-1);
+      const name = (at: string | null | undefined) => at ?? s.places.unknown;
+      return {
+        ...section,
+        place:
+          before && before.at !== section.at
+            ? `${name(before.at)} → ${name(section.at)}`
+            : section.at,
+      };
+    });
+  }, [sections, stays, s]);
   const shownCatalogue = useMemo(
     () => (withCatalogue ? [...catalogue].reverse() : []),
     [catalogue, withCatalogue],
@@ -951,6 +986,9 @@ export function Timeline({
               }}
             >
               {section.label}
+              {section.place ? (
+                <span className="section-place">{section.place}</span>
+              ) : null}
             </h2>
 
             <ul className="verses">
@@ -1305,7 +1343,13 @@ function groupIntoSections(
     // The API already returns them in order, so a run of the same key is one
     // section. Grouping into a map instead would lose that order.
     if (last?.key === key) last.verses.push(verse);
-    else sections.push({ key, label: headerLabel(placement, now, s), verses: [verse] });
+    else
+      sections.push({
+        key,
+        label: headerLabel(placement, now, s),
+        day: dayOf(placement),
+        verses: [verse],
+      });
   }
 
   return sections;

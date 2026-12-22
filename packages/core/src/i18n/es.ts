@@ -73,7 +73,6 @@ export const es: Strings = {
     placeholder: 'Escribe un verso — .etiqueta, clave: valor',
     send: 'Añadir este verso',
     openForm: 'Añadir con el formulario',
-    needsTag: 'Añade una etiqueta para guardarlo, como .viajes',
     notUnderstood: 'No entendido, se guarda tal cual:',
     newTag: 'nueva',
     understood: 'Lo que agnte entendió',
@@ -109,7 +108,16 @@ export const es: Strings = {
       'Ese inicio de sesión con Google caducó. Empieza de nuevo.',
     unauthenticated: 'Tu sesión ha terminado. Inicia sesión de nuevo.',
     rate_limited: 'Demasiadas solicitudes. Inténtalo de nuevo en un momento.',
-    'verse.no_tags': 'Un verso necesita al menos una etiqueta.',
+    'verse.stay_invalid':
+      'Ese lugar no es válido. Necesita un nombre, un día de inicio y un final que no sea anterior.',
+    'verse.stay_not_found': 'Ese lugar ya no existe.',
+    'booking.not_configured': 'La lectura de reservas no está activada.',
+    'booking.photo_not_found': 'No se encontró esa foto. Añádela de nuevo.',
+    'booking.unreadable':
+      'No se pudo leer esa foto. Inténtalo de nuevo o rellénalo a mano.',
+    'booking.unavailable': 'No se pudo contactar con el lector. Inténtalo en un momento.',
+    'booking.daily_limit': 'Ya no quedan lecturas por hoy. Puedes rellenarlo a mano.',
+    'verse.empty': 'Escribe algo, o añade una foto, un lugar o una etiqueta.',
     'verse.not_found': 'Ese verso ya no existe.',
     'verse.forbidden': 'No puedes cambiar eso.',
     'verse.version_conflict':
@@ -223,9 +231,44 @@ export const es: Strings = {
       'Esta página necesita el enlace del correo. Pide uno nuevo si el enlace es antiguo — caducan.',
   },
 
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: 'Leer la reserva',
+    reading: 'Leyendo…',
+    sends:
+      'Envía las fotos a Anthropic, en EE. UU., para leerlas. Las conservan hasta 30 días.',
+    none: 'No se encontró ningún vuelo ni hotel en esas fotos.',
+    check: 'Rellenado a partir de la foto. Revisa las fechas antes de guardar.',
+    checkYear:
+      'Rellenado a partir de la foto. El año no aparece en ella: revísalo primero.',
+    places: 'Tus lugares',
+    keep: (place: string) => `Guardar ${place} como lugar`,
+    move: (place: string, from: string) => `Poner mi lugar en ${place} desde el ${from}`,
+    moveHint: 'Desmárcalo si no te quedas allí.',
+  },
+
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: 'Lugares',
+    explain:
+      'Dónde estabas y cuándo. El último lugar vale hasta que empieza el siguiente.',
+    add: 'Añadir un lugar',
+    place: 'Lugar',
+    from: 'Desde',
+    to: 'Hasta',
+    endHint: 'Deja el final vacío si sigues allí o aún no lo sabes.',
+    unknown: 'Desconocido',
+    since: (day: string) => `desde el ${day}`,
+    couldNotLoad: 'No se pudieron cargar tus lugares.',
+    couldNotSave: 'No se pudo guardar ese lugar.',
+    stayHere: 'Me quedo aquí desde este día',
+    stayHereHint: 'Si no, el lugar es solo para este verso.',
+  },
+
   menu: {
     label: 'Menú',
     tags: 'Etiquetas',
+    places: 'Lugares',
     reminders: 'Recordatorios',
     password: 'Contraseña',
     yourData: 'Tus datos',
@@ -307,7 +350,6 @@ export const es: Strings = {
     label: 'Verso',
     stillProcessing: 'Procesando…',
     photoUnprocessable: 'No se ha podido procesar esta foto.',
-    needsATag: 'Un verso necesita al menos una etiqueta.',
     ratingRange: 'La valoración es un número del 0 al 10.',
     couldNotSave: 'No se ha podido guardar.',
     couldNotLoadTags: 'No se han podido cargar tus etiquetas.',
@@ -329,7 +371,7 @@ export const es: Strings = {
   tags: {
     heading: 'Etiquetas',
     couldNotLoad: 'No se han podido cargar las etiquetas.',
-    none: 'Todavía no hay etiquetas. Cada verso necesita al menos una, así que la primera que añadas aparecerá aquí.',
+    none: 'Todavía no hay etiquetas. Añade una a un verso y aparecerá aquí.',
   },
 
   dashboard: {

@@ -84,7 +84,6 @@ export const zh: Strings = {
     placeholder: '写一条记录 — .标签，键: 值',
     send: '添加这条记录',
     openForm: '用表单添加',
-    needsTag: '添加一个标签才能保存，例如 .travel',
     notUnderstood: '未能理解，按原样保留：',
     newTag: '新',
     understood: 'agnte 的理解',
@@ -114,7 +113,14 @@ export const zh: Strings = {
     'identity.oauth_state_invalid': 'Google 登录已过期。请重新开始。',
     unauthenticated: '会话已结束。请重新登录。',
     rate_limited: '请求过于频繁。请稍后再试。',
-    'verse.no_tags': '一条记录至少需要一个标签。',
+    'verse.stay_invalid': '该地点无效。需要名称、开始日期，且结束日期不能早于开始日期。',
+    'verse.stay_not_found': '该地点已不存在。',
+    'booking.not_configured': '预订读取功能未开启。',
+    'booking.photo_not_found': '找不到该照片，请重新添加。',
+    'booking.unreadable': '无法读取该照片。请重试或手动填写。',
+    'booking.unavailable': '暂时无法连接读取服务，请稍后再试。',
+    'booking.daily_limit': '今天的读取次数已用完，你仍可手动填写。',
+    'verse.empty': '写点什么，或添加照片、地点或标签。',
     'verse.not_found': '这条记录已不存在。',
     'verse.forbidden': '你无权修改此内容。',
     'verse.version_conflict': '此内容已在别处被修改。请刷新后重试。',
@@ -216,9 +222,41 @@ export const zh: Strings = {
       '这个页面需要邮件里的链接。如果链接已经有些时候了，请重新申请一个——它们会过期。',
   },
 
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: '读取预订信息',
+    reading: '正在读取…',
+    sends: '照片将发送给位于美国的 Anthropic 进行读取，最多保留 30 天。',
+    none: '这些照片中没有找到航班或酒店。',
+    check: '已根据照片填写。保存前请核对日期。',
+    checkYear: '已根据照片填写。照片上没有年份，请先核对年份。',
+    places: '你的地点',
+    keep: (place: string) => `将${place}保存为地点`,
+    move: (place: string, from: string) => `从 ${from} 起将我的地点设为${place}`,
+    moveHint: '如果不在那里停留，请取消勾选。',
+  },
+
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: '地点',
+    explain: '你在哪里、什么时候。最后一个地点一直有效，直到下一个开始。',
+    add: '添加地点',
+    place: '地点',
+    from: '从',
+    to: '到',
+    endHint: '如果仍在那里或尚不确定，结束日期可留空。',
+    unknown: '未知',
+    since: (day: string) => `自 ${day}`,
+    couldNotLoad: '无法加载你的地点。',
+    couldNotSave: '无法保存该地点。',
+    stayHere: '从这一天起我住在这里',
+    stayHereHint: '否则该地点仅用于这条记录。',
+  },
+
   menu: {
     label: '菜单',
     tags: '标签',
+    places: '地点',
     reminders: '提醒',
     password: '密码',
     yourData: '你的数据',
@@ -299,7 +337,6 @@ export const zh: Strings = {
     label: '记录',
     stillProcessing: '处理中…',
     photoUnprocessable: '这张照片无法处理。',
-    needsATag: '一条记录至少需要一个标签。',
     ratingRange: '评分是 0 到 10 之间的数字。',
     couldNotSave: '保存失败。',
     couldNotLoadTags: '标签加载失败。',
@@ -321,7 +358,7 @@ export const zh: Strings = {
   tags: {
     heading: '标签',
     couldNotLoad: '标签加载失败。',
-    none: '还没有标签。每条记录至少需要一个，所以你添加的第一个会出现在这里。',
+    none: '还没有标签。给一条记录添加标签后，它会出现在这里。',
   },
 
   dashboard: {

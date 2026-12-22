@@ -13,7 +13,7 @@ import {
   eventRangeInverted,
   locationInvalid,
   typedTextTooLong,
-  noTags,
+  verseEmpty,
   propertyKeyInvalid,
   propertyValueTooLong,
   ratingOutOfRange,
@@ -454,8 +454,31 @@ export interface NewVerse {
   clock: Clock;
 }
 
+/**
+ * Whether there is nothing here to remember.
+ *
+ * Tags are optional, so "has a tag" no longer guarantees a verse says
+ * something. Any one of these is enough — a photo alone, a place alone, a tag
+ * alone. A date on its own is not: the client always supplies one, so counting
+ * it would let an untouched form save a blank row.
+ */
+const isEmpty = (verse: {
+  xp?: string | null;
+  location?: string | null;
+  rating?: number | null;
+  properties?: Readonly<Record<string, string>>;
+  tagIds: readonly string[];
+  mediaIds?: readonly string[];
+}): boolean =>
+  !verse.xp?.trim() &&
+  !verse.location &&
+  (verse.rating ?? null) === null &&
+  Object.keys(verse.properties ?? {}).length === 0 &&
+  verse.tagIds.length === 0 &&
+  (verse.mediaIds ?? []).length === 0;
+
 export function createVerse(input: NewVerse): Result<Verse, DomainError> {
-  if (input.tagIds.length === 0) return err(noTags());
+  if (isEmpty(input)) return err(verseEmpty());
 
   const now = input.clock.now();
   const placement = input.placement ?? { kind: 'none' };
@@ -509,7 +532,6 @@ export function applyChanges(
   clock: Clock,
 ): Result<Verse, DomainError> {
   const tagIds = changes.tagIds === undefined ? verse.tagIds : dedupe(changes.tagIds);
-  if (tagIds.length === 0) return err(noTags());
 
   const placementPart =
     changes.placement === undefined
@@ -520,7 +542,7 @@ export function applyChanges(
         }
       : placementFields(changes.placement);
 
-  return ok({
+  const next: Verse = {
     ...verse,
     ...placementPart,
     location: changes.location === undefined ? verse.location : changes.location,
@@ -536,7 +558,8 @@ export function applyChanges(
     mediaIds: changes.mediaIds === undefined ? verse.mediaIds : dedupe(changes.mediaIds),
     updatedAt: clock.now(),
     version: verse.version + 1,
-  });
+  };
+  return isEmpty(next) ? err(verseEmpty()) : ok(next);
 }
 
 /**

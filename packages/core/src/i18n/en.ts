@@ -77,7 +77,6 @@ export const en = {
     placeholder: 'Write a verse — .tag, key: value',
     send: 'Add this verse',
     openForm: 'Add with the form',
-    needsTag: 'Add a tag to save this, like .travel',
     notUnderstood: 'Not understood, kept as written:',
     newTag: 'new',
     understood: 'What agnte understood',
@@ -110,7 +109,17 @@ export const en = {
     'identity.oauth_state_invalid': 'That Google sign-in expired. Start again.',
     unauthenticated: 'Your session has ended. Sign in again.',
     rate_limited: 'Too many requests. Try again shortly.',
-    'verse.no_tags': 'A verse needs at least one tag.',
+    'verse.stay_invalid':
+      'That place is not valid. It needs a name, a start day, and an end that is not before it.',
+    'verse.stay_not_found': 'That place no longer exists.',
+    'booking.not_configured': 'Reading bookings is not switched on.',
+    'booking.photo_not_found': 'That photo could not be found. Add it again.',
+    'booking.unreadable':
+      'That photo could not be read. Try again, or fill it in by hand.',
+    'booking.unavailable': 'The reader could not be reached. Try again in a moment.',
+    'booking.daily_limit':
+      'That is all the readings for today. You can still fill it in by hand.',
+    'verse.empty': 'Write something, or add a photo, a place or a tag.',
     'verse.not_found': 'That verse no longer exists.',
     'verse.forbidden': 'You cannot change that.',
     'verse.version_conflict': 'This was changed somewhere else. Reload and try again.',
@@ -219,9 +228,43 @@ export const en = {
       'This page needs the link from the email. Ask for a fresh one if that link is old — they expire.',
   },
 
+  /** Reading flights and hotels off a photo, and what they say about places. */
+  booking: {
+    read: 'Read the booking',
+    reading: 'Reading…',
+    sends:
+      'Sends the photos to Anthropic, in the US, to be read. They keep them up to 30 days.',
+    none: 'No flight or hotel found in those photos.',
+    check: 'Filled in from the photo. Check the dates before saving.',
+    checkYear:
+      'Filled in from the photo. The year is not printed on it, so check that first.',
+    places: 'Your places',
+    keep: (place: string) => `Save ${place} as a place`,
+    move: (place: string, from: string) => `Set my place to ${place} from ${from}`,
+    moveHint: 'Untick if you are not staying there.',
+  },
+
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: 'Places',
+    explain: 'Where you were, and when. The last place holds until the next one starts.',
+    add: 'Add a place',
+    place: 'Place',
+    from: 'From',
+    to: 'To',
+    endHint: 'Leave the end empty if you are still there, or do not know yet.',
+    unknown: 'Unknown',
+    since: (day: string) => `since ${day}`,
+    couldNotLoad: 'Could not load your places.',
+    couldNotSave: 'Could not save that place.',
+    stayHere: 'I am staying here from this day',
+    stayHereHint: 'Otherwise the place is only for this verse.',
+  },
+
   menu: {
     label: 'Menu',
     tags: 'Tags',
+    places: 'Places',
     reminders: 'Reminders',
     password: 'Password',
     yourData: 'Your data',
@@ -304,7 +347,6 @@ export const en = {
     label: 'Verse',
     stillProcessing: 'Still processing…',
     photoUnprocessable: 'This photo could not be processed.',
-    needsATag: 'A verse needs at least one tag.',
     ratingRange: 'A rating is a number from 0 to 10.',
     couldNotSave: 'Could not save.',
     couldNotLoadTags: 'Could not load your tags.',
@@ -326,7 +368,7 @@ export const en = {
   tags: {
     heading: 'Tags',
     couldNotLoad: 'Could not load tags.',
-    none: 'No tags yet. Every verse needs at least one, so the first one you add will show up here.',
+    none: 'No tags yet. Add one to a verse and it will show up here.',
   },
 
   dashboard: {

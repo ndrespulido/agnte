@@ -2,10 +2,13 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
+  canReadBookings,
+  createStay,
   createTag,
   createVerse,
   fetchPlaces,
   fetchTags,
+  readBookings,
   updateVerse,
   uploadImage,
   type PlaceSuggestion,
@@ -14,14 +17,23 @@ import {
 } from './api';
 import { downscaleImage } from './downscale';
 import {
+  addsPlace,
+  BOOKING_DETAILS,
   type Composed,
+  dayLabel,
   fromDateAndTime,
   placementOf,
+  type ProposedStay,
   splitTagNames,
+  type Strings,
+  stayFromVerse,
+  staysFromBookings,
   toDateInput,
   toTimeInput,
+  verseFromBookings,
 } from '@agnte/core';
 import { Icon } from './Icon';
+import { refreshStays, useStays } from './stay-store';
 import {
   contentTypeOf,
   kindOfFile,
@@ -149,12 +161,27 @@ export function VerseSheet({
   const [endDate, setEndDate] = useState(toDateInput(initialEnd, initialPrecision));
   const [endTime, setEndTime] = useState(toTimeInput(initialEnd, initialPrecision));
   const [properties, setProperties] = useState<PropertyRow[]>(
-    initial ? asRows(initial.properties) : typed ? asRows(typed.properties) : [],
+    initial
+      ? asRows(initial.properties)
+      : typed
+        ? withOffered(asRows(typed.properties), typed.tags)
+        : [],
   );
   const [images, setImages] = useState<PickedImage[]>(
     initial ? initial.media.filter(isImage).map(asPicked) : [],
   );
 
+  /**
+   * The place is where they are from now on, not only where this happened.
+   * Null until they say: a new flight or hotel is assumed to move them, and
+   * anything else is assumed not to.
+   */
+  const [staying, setStaying] = useState<boolean | null>(null);
+  /** Places read off a screenshot, to be checked and saved with the verse. */
+  const [proposed, setProposed] = useState<Proposal[] | null>(null);
+  const [reader, setReader] = useState<'off' | 'ready' | 'reading'>('off');
+  const [readNote, setReadNote] = useState<string | null>(null);
+  const stays = useStays();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -231,10 +258,111 @@ export function VerseSheet({
     [],
   );
 
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    const choosing = !selected.includes(id);
     setSelected((current) =>
-      current.includes(id) ? current.filter((t) => t !== id) : [...current, id],
+      choosing ? [...current, id] : current.filter((t) => t !== id),
     );
+    // The details that let a flight or a hotel say where it takes you. Offered
+    // blank, and dropped again at save if left so.
+    const name = tags.find((tag) => tag.id === id)?.name ?? '';
+    if (choosing && !editing) setProperties((rows) => withOffered(rows, [name]));
+  };
+
+  const tagNames = [
+    ...tags.filter((tag) => selected.includes(tag.id)).map((tag) => tag.name),
+    ...splitTagNames(newTag).map((name) => name.replace(/^\.+/, '').toLowerCase()),
+  ];
+  const booked = stayFromVerse({
+    tags: tagNames,
+    properties: asRecord(properties),
+    location,
+    startDay: startDate,
+    endDay: endDate,
+  });
+  /** What ticking the box records: the booking's place, or the verse's own. */
+  const move: ProposedStay | null =
+    booked ??
+    (location.trim() === ''
+      ? null
+      : {
+          place: location.trim(),
+          startDay: startDate || toDateInput(new Date().toISOString(), 'minute'),
+          endDay: endDate || null,
+        });
+  const moving = staying ?? (booked !== null && !editing);
+
+  const readable = images.flatMap((image) =>
+    image.status === 'ready' && image.mediaId !== null ? [image.mediaId] : [],
+  );
+  const hasPhotos = readable.length > 0;
+  useEffect(() => {
+    if (!hasPhotos) return;
+    let cancelled = false;
+    void canReadBookings().then((can) => {
+      if (!cancelled && can) setReader((now) => (now === 'off' ? 'ready' : now));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasPhotos]);
+
+  /**
+   * Fill the form from the photos. Only what is still blank: something typed
+   * by hand is never replaced by something read.
+   */
+  async function readPhotos() {
+    setReader('reading');
+    setReadNote(null);
+    setError(null);
+    try {
+      const bookings = await readBookings(
+        readable.slice(0, 4),
+        toDateInput(new Date().toISOString(), 'minute'),
+      );
+      if (bookings.length === 0) {
+        setReadNote(s.booking.none);
+        return;
+      }
+
+      const read = verseFromBookings(bookings);
+      setXp((now) => (now.trim() === '' ? read.xp : now));
+      setLocation((now) => (now.trim() === '' ? read.location : now));
+      if (startDate === '' && endDate === '') {
+        setStartDate(read.startDay);
+        setEndDate(read.endDay);
+      }
+      setProperties((rows) => {
+        const kept = rows.filter((row) => row.value.trim() !== '');
+        return [
+          ...kept,
+          ...asRows(read.properties).filter(
+            (row) => !kept.some((other) => other.name === row.name),
+          ),
+        ];
+      });
+      const missing = read.tags.filter((name) => !tagNames.includes(name));
+      if (missing.length > 0) {
+        setNewTag((now) =>
+          [now.trim(), ...missing.map((name) => `.${name}`)].filter(Boolean).join(', '),
+        );
+      }
+      setProposed(
+        staysFromBookings(bookings)
+          .filter((stay) => addsPlace(stays, stay))
+          .map((stay) => ({ ...stay, key: crypto.randomUUID(), on: true })),
+      );
+      setReadNote(
+        bookings.every((booking) => booking.yearShown)
+          ? s.booking.check
+          : s.booking.checkYear,
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '');
+    } finally {
+      setReader('ready');
+    }
+  }
 
   /**
    * Downscales and uploads each picked file, one entry at a time so a slow or
@@ -450,11 +578,6 @@ export function VerseSheet({
       if (created.length > 0) setTags((current) => [...current, ...created]);
       setNewTag('');
 
-      if (tagIds.length === 0) {
-        setError(s.verse.needsATag);
-        return;
-      }
-
       /*
        * The date, as the three things the API takes: start, end, precision.
        *
@@ -503,6 +626,25 @@ export function VerseSheet({
         properties: asRecord(properties),
         mediaIds,
       };
+
+      // Before the verse: a place can be refused, and then the form stays open
+      // to be corrected. One already recorded is unticked as it goes, so
+      // pressing Save again does not record it twice.
+      const going = proposed
+        ? proposed.filter((stay) => stay.on)
+        : moving && move
+          ? [{ ...move, key: '', on: true }]
+          : [];
+      for (const { key, place, startDay, endDay } of going) {
+        const stay = { place: place.trim(), startDay, endDay: endDay || null };
+        if (addsPlace(stays, stay)) await createStay(stay);
+        setProposed(
+          (now) =>
+            now?.map((other) => (other.key === key ? { ...other, on: false } : other)) ??
+            null,
+        );
+      }
+      if (going.length > 0) await refreshStays().catch(() => undefined);
 
       if (initial) {
         await updateVerse(initial.id, { ...fields, expectedVersion: initial.version });
@@ -697,6 +839,31 @@ export function VerseSheet({
               <Icon name="folder" />
             </label>
           </div>
+
+          {reader !== 'off' && hasPhotos ? (
+            <div className="read-booking">
+              <button
+                type="button"
+                className="quiet"
+                disabled={reader === 'reading' || uploading}
+                onClick={() => void readPhotos()}
+              >
+                <Icon name="calendar" />
+                {reader === 'reading' ? s.booking.reading : s.booking.read}
+              </button>
+              {/* Said before it happens, every time: these can be medical or
+                  financial, and pressing this sends them somewhere. */}
+              <small>{s.booking.sends}</small>
+            </div>
+          ) : null}
+          {readNote !== null ? (
+            <p className="read-note" role="status">
+              {readNote}
+            </p>
+          ) : null}
+          {proposed !== null && proposed.length > 0 ? (
+            <ProposedPlaces rows={proposed} onChange={setProposed} />
+          ) : null}
         </fieldset>
 
         {/*
@@ -718,7 +885,26 @@ export function VerseSheet({
           />
         </label>
 
-        <LocationField value={location} onChange={setLocation} />
+        <div className="where-field">
+          <LocationField value={location} onChange={setLocation} />
+          {/* A restaurant is not a move. Only an explicit yes turns the place
+              of one verse into the place of every day after it. */}
+          {proposed === null && move ? (
+            <label className="stay-here">
+              <input
+                type="checkbox"
+                checked={moving}
+                onChange={(event) => setStaying(event.target.checked)}
+              />
+              <span>
+                {booked
+                  ? s.booking.move(booked.place, day(booked.startDay, s))
+                  : s.places.stayHere}
+                <small>{booked ? s.booking.moveHint : s.places.stayHereHint}</small>
+              </span>
+            </label>
+          ) : null}
+        </div>
 
         <fieldset className="field">
           <legend className="visually-hidden">{s.verse.when}</legend>
@@ -1120,6 +1306,66 @@ interface PropertyRow {
   key: string;
   name: string;
   value: string;
+  /** Put there by the form, not the person: left blank, it is not saved. */
+  offered?: boolean;
+}
+
+type Proposal = ProposedStay & { key: string; on: boolean };
+
+const day = (value: string, s: Strings): string =>
+  dayLabel(new Date(`${value}T00:00:00.000Z`), s);
+
+/** The places a reading proposes, each one correctable before it is saved. */
+function ProposedPlaces({
+  rows,
+  onChange,
+}: {
+  rows: Proposal[];
+  onChange: (rows: Proposal[]) => void;
+}) {
+  const s = useStrings();
+  const set = (key: string, patch: Partial<Proposal>) =>
+    onChange(rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+
+  return (
+    <fieldset className="proposed-places">
+      <legend>{s.booking.places}</legend>
+      {rows.map((row) => (
+        <div key={row.key} className="proposed-place" data-on={row.on}>
+          <input
+            type="checkbox"
+            checked={row.on}
+            aria-label={s.booking.keep(row.place)}
+            onChange={(event) => set(row.key, { on: event.target.checked })}
+          />
+          <input
+            value={row.place}
+            aria-label={s.places.place}
+            disabled={!row.on}
+            onChange={(event) => set(row.key, { place: event.target.value })}
+          />
+          <label>
+            {s.places.from}
+            <input
+              type="date"
+              value={row.startDay}
+              disabled={!row.on}
+              onChange={(event) => set(row.key, { startDay: event.target.value })}
+            />
+          </label>
+          <label>
+            {s.places.to}
+            <input
+              type="date"
+              value={row.endDay ?? ''}
+              disabled={!row.on}
+              onChange={(event) => set(row.key, { endDay: event.target.value || null })}
+            />
+          </label>
+        </div>
+      ))}
+    </fieldset>
+  );
 }
 
 const asRows = (properties: Record<string, string>): PropertyRow[] =>
@@ -1130,11 +1376,26 @@ const asRows = (properties: Record<string, string>): PropertyRow[] =>
   }));
 
 /** Blank names are dropped rather than written as an empty key. */
+/** Adds, blank, the details that let a flight or a hotel say where it goes. */
+const withOffered = (rows: PropertyRow[], tags: readonly string[]): PropertyRow[] => [
+  ...rows,
+  ...tags
+    .flatMap((tag) => BOOKING_DETAILS[tag] ?? [])
+    .filter((detail) => !rows.some((row) => row.name === detail))
+    .map((detail) => ({
+      key: crypto.randomUUID(),
+      name: detail,
+      value: '',
+      offered: true,
+    })),
+];
+
 const asRecord = (rows: readonly PropertyRow[]): Record<string, string> => {
   const record: Record<string, string> = {};
   for (const row of rows) {
     const name = row.name.trim();
-    if (name !== '') record[name] = row.value;
+    if (name === '' || (row.offered && row.value.trim() === '')) continue;
+    record[name] = row.value;
   }
   return record;
 };

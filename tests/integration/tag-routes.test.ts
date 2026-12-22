@@ -9,7 +9,6 @@ import {
   handleListTags,
   handleUpdateTag,
 } from '@/modules/verse';
-import { PrismaTagRepository } from '@/modules/verse/infrastructure/prisma-tag-repository';
 import { PrismaVerseRepository } from '@/modules/verse/infrastructure/prisma-verse-repository';
 import { createVerse } from '@/modules/verse/domain/verse';
 import { fixedClock, unwrap, uuidv7 } from '@/shared/kernel';
@@ -401,33 +400,25 @@ describe.skipIf(!DATABASE_URL)('tag routes', () => {
       expect(listed.tags).toHaveLength(0);
     });
 
-    it('refuses to strip a verse of its last tag, and says how many', async () => {
-      // The rule the schema cannot hold: ON DELETE CASCADE would happily leave
-      // the verse with none.
+    it('leaves the verse behind, untagged, when its last tag goes', async () => {
       const { token, userId } = await signUp('t@example.com');
       const created = (await (await create(token, { name: 'movies' })).json()) as {
         id: string;
       };
 
       const verses = new PrismaVerseRepository();
-      await verses.create(
-        unwrap(
-          createVerse({
-            ownerId: userId,
-            tagIds: [created.id],
-            clock: fixedClock(new Date('2026-09-08T12:00:00.000Z')),
-          }),
-        ),
+      const verse = unwrap(
+        createVerse({
+          ownerId: userId,
+          tagIds: [created.id],
+          xp: 'Dune',
+          clock: fixedClock(new Date('2026-09-08T12:00:00.000Z')),
+        }),
       );
+      await verses.create(verse);
 
-      const response = await remove(token, created.id, 0);
-      expect(response.status).toBe(409);
-      expect(await response.json()).toMatchObject({
-        error: { code: 'verse.no_tags', details: { orphaned: 1 } },
-      });
-
-      // Still there.
-      expect(await new PrismaTagRepository().findById(created.id)).not.toBe(null);
+      expect((await remove(token, created.id, 0)).status).toBe(204);
+      expect(await verses.findById(verse.id)).toMatchObject({ xp: 'Dune', tagIds: [] });
     });
 
     it('allows the delete when every verse keeps another tag', async () => {

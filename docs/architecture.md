@@ -1041,6 +1041,25 @@ event → each module purges its own data (exactly what module boundaries buy yo
 
 **Portability** — the export in §8.5.
 
+**Processors outside the EU.** Reading a booking (§12.5, §13) sends the chosen
+photos to **Anthropic**, checked 2026-12 against its
+[data residency](https://platform.claude.com/docs/en/manage-claude/data-residency)
+and [retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)
+pages:
+
+- **Region:** stored in the US, the only choice offered; inference may run in
+  any region. There is no EU option.
+- **Retention:** API inputs and outputs are deleted within 30 days, and are not
+  used for training without permission.
+- **What is sent:** a re-encoded copy, 1600px at most, without its EXIF; the
+  day's date; no name, email or id. A booking usually shows a passenger's name,
+  which goes with the picture.
+- **When:** only on a press of a button with this written beside it.
+
+Agnte's own erasure cannot reach that copy. It expires by itself. Opening this
+to people beyond the owner needs the processor agreement and a privacy notice
+that names it.
+
 **Data minimization** — structured logging with a redaction allowlist. Request
 bodies are never logged; `xp` text and property values never reach logs.
 
@@ -1534,6 +1553,14 @@ voice notes. The rule is not dropped; it is restated for more than one:
   medical and financial screenshots; the processor, its region and its
   retention are written into §8.7 before the first image leaves.
 
+> **Built 2026-12 for bookings, with two deliberate differences.** The cap is
+> for the **whole app** (20 readings a day), not per user: sign-up is open, so a
+> cap per account caps nothing. And the read is an ordinary request the person
+> waits on, **not a deferred job**: a job would have to store a proposal
+> somewhere, then export it, erase it and expire it, to save a wait of seconds.
+> Nothing read is kept until the form is saved. Voice notes, which are longer,
+> should still be a job.
+
 ### 12.6 Stack
 
 **Kept:** TypeScript, Postgres, the modular monolith and its boundaries, R2,
@@ -1611,3 +1638,60 @@ Each step is one deliverable ending in a merged pull request.
 Not addressed here and still open: live updates across devices (a chat implies
 them; nothing provides them today), the `contribute` permission (§10), and the
 v1 converter, which is still blocked on v1's schema.
+
+---
+
+## 13. Places over time
+
+"I live in Paris since February 2017; Recife from the 18th; Olinda from the 5th
+to the 11th." Built 2026-12; it answers §11.4 and changes what §11.3 assumed.
+
+**A table, `verse.stay`, not a Verse with a range.** §11.3 argued a period needs
+no table because a Verse already has a start and an end. It cannot say "still
+there" — a null end already means a moment — and a stay is a fact about the
+person rather than something that happened. It is not the Timeline entity §1
+rejects either: it contains nothing.
+
+**The rule is the last place known** (`stays.ts` in `@agnte/core`). One place at
+a time; arriving ends the one before; a stay that ended with nothing after it
+leaves a gap, and the gap is *unknown*, never the previous home. An end implied
+by the next stay is worked out on read and never stored, so moving one moves its
+neighbour. Days, not instants: a stay must not shift with the reader's zone.
+
+**Inherited, never copied.** §11.3's first question — read time or write time —
+is read time. A verse's own `location` always wins and stays null when it is
+empty, so "typed" and "inherited" cannot be confused.
+
+**Visibility (§11.3's blocker) does not arise**, because a stay reaches no one:
+no share, no visibility, and nothing in a verse's response comes from one. Where
+someone is says when their home is empty. The place filter does look at stays,
+on the owner's own timeline only.
+
+**A verse's place is one event, not a move.** Ending "Paris" because of a dinner
+in Lyon would be wrong far more often than right, so a move is an explicit
+choice on the form.
+
+Known limits: stays are written straight to the server, not through the outbox;
+the filter's day is the stored instant's in UTC; and place is still text.
+
+**Bookings propose stays** (`bookings.ts` in `@agnte/core`). An arrival starts
+one, on the day of landing; the next arrival ends it; a stop of under a day
+before the next flight does not count; a hotel has both ends, and replaces the
+flight that led to it. A new `.flight` or `.hotel` verse ticks the move for you,
+since a booking is one; editing an old verse does not.
+
+**Reading a screenshot** (`booking-reader.ts`, `POST /v1/bookings`) only fills
+that same form. The model says what is printed; plain code decides what it
+means, so the places are testable without it. It never overwrites something
+typed. A year the booking does not print is guessed, and the form says so.
+
+**Times stay as printed.** They are each airport's own, and the form's time
+field means the reader's, so 13:00 in Madrid is a detail and the verse gets days
+only. Layovers can still be measured: landing and leaving share one clock.
+
+Known limits: photos only, not PDFs; four at a time; the composer bar sends a
+`.flight` without proposing its place; and deleting a verse keeps the places it
+added.
+
+**Tags became optional in the same change.** A verse needs something in it, not
+a tag in particular. With none it is private, which the resolver already did.

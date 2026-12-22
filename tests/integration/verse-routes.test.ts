@@ -280,14 +280,25 @@ describe.skipIf(!DATABASE_URL)('verse routes', () => {
       });
     });
 
-    it('refuses a verse with no tags', async () => {
+    /**
+     * Tags are optional, and the case that matters is visibility: with no tag
+     * to inherit from, a verse is private (CLAUDE.md, fail closed).
+     */
+    it('takes a verse with no tags, and keeps it private', async () => {
+      const { token } = await signUp('c0@example.com');
+      const response = await post(token, { tagIds: [], xp: 'Coffee with Marta' });
+      expect(response.status).toBe(201);
+      expect(await response.json()).toMatchObject({ tags: [], visibility: 'private' });
+    });
+
+    it('refuses a verse with nothing in it', async () => {
       const { token } = await signUp('c@example.com');
       const response = await post(token, { tagIds: [] });
 
       // 422 with a specific code, not a bare 400 — and the same answer the
       // update path gives for the same mistake.
       expect(response.status).toBe(422);
-      expect(await response.json()).toMatchObject({ error: { code: 'verse.no_tags' } });
+      expect(await response.json()).toMatchObject({ error: { code: 'verse.empty' } });
     });
 
     it("refuses another user's tag with 404, not by silently dropping it", async () => {
@@ -813,7 +824,7 @@ describe.skipIf(!DATABASE_URL)('verse routes', () => {
       expect(cleared.rating).toBe(null);
     });
 
-    it('refuses to leave a verse with no tags', async () => {
+    it('refuses to leave a verse with nothing in it', async () => {
       const { token } = await signUp('ad@example.com');
       const tag = await makeTag(token, 'movies');
       const created = (await (await post(token, { tagIds: [tag.id] })).json()) as {
@@ -822,7 +833,7 @@ describe.skipIf(!DATABASE_URL)('verse routes', () => {
 
       const response = await patch(token, created.id, { tagIds: [], expectedVersion: 0 });
       expect(response.status).toBe(422);
-      expect(await response.json()).toMatchObject({ error: { code: 'verse.no_tags' } });
+      expect(await response.json()).toMatchObject({ error: { code: 'verse.empty' } });
     });
 
     it("answers 404 for another user's verse", async () => {

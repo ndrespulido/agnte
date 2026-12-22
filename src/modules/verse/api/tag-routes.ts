@@ -5,7 +5,6 @@ import { jsonError, rateLimitHeaders, tooManyRequests } from '@/shared/infra/htt
 import { idempotently } from '@/shared/infra/idempotent-write';
 import { authenticate } from '@/modules/identity';
 import { PrismaTagRepository } from '../infrastructure/prisma-tag-repository';
-import { PrismaVerseRepository } from '../infrastructure/prisma-verse-repository';
 import { createTagFor } from '../application/create-tag';
 import { deleteTag, listTags, updateTag } from '../application/manage-tags';
 import { VerseErrorCode } from '../domain/errors';
@@ -71,10 +70,6 @@ const statusFor = (code: string): number => {
     case VerseErrorCode.TagShortcutTaken:
     case VerseErrorCode.TagIdTaken:
     case VerseErrorCode.VersionConflict:
-      return 409;
-    case VerseErrorCode.NoTags:
-      // Refusing to orphan a verse. 409 rather than 400: the request is
-      // well-formed, it conflicts with the current state.
       return 409;
     default:
       return 422;
@@ -217,7 +212,7 @@ export async function handleDeleteTag(
 
   const result = await deleteTag(
     { ownerId: auth.userId, tagId, expectedVersion: version },
-    { tags: new PrismaTagRepository(), verses: new PrismaVerseRepository() },
+    { tags: new PrismaTagRepository() },
   );
 
   if (!result.ok) {

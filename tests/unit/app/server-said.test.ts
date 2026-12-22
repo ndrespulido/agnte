@@ -20,9 +20,9 @@ describe('serverSaid', () => {
 
   it('says a known code in the chosen language', () => {
     setLocale('es');
-    expect(serverSaid(body('verse.no_tags'))).toBe(es.errors['verse.no_tags']);
+    expect(serverSaid(body('verse.empty'))).toBe(es.errors['verse.empty']);
     setLocale('zh');
-    expect(serverSaid(body('verse.no_tags'))).toBe(zh.errors['verse.no_tags']);
+    expect(serverSaid(body('verse.empty'))).toBe(zh.errors['verse.empty']);
     setLocale('fr');
     expect(serverSaid(body('rate_limited'))).toBe(fr.errors.rate_limited);
   });

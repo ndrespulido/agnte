@@ -179,6 +179,12 @@ jobs:
             SECRETS="${SECRETS},GOOGLE_PLACES_API_KEY=agnte-google-places-api-key:latest"
           fi
 
+          # Reading bookings off screenshots (architecture.md §12.5). Metered,
+          # so the same rule: production only, and off until the secret exists.
+          if gcloud secrets describe agnte-anthropic-api-key >/dev/null 2>&1; then
+            SECRETS="${SECRETS},ANTHROPIC_API_KEY=agnte-anthropic-api-key:latest"
+          fi
+
           # Web Push (architecture.md §8.4). Reminders arrive as a notification
           # when this is configured and by email when it is not, so the
           # conditional mount is the feature's off switch rather than a

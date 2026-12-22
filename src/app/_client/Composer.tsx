@@ -195,10 +195,10 @@ export function Composer({ onAdded }: { onAdded: () => void }) {
   const uploading = attachments.some((item) => item.status === 'working');
   // Not while something is still uploading: the verse would be saved without
   // it, and the upload would finish attached to nothing.
-  const canSend = composed !== null && resolved.length > 0 && !saving && !uploading;
+  const canSend = composed !== null && !saving && !uploading;
 
   async function send() {
-    if (composed === null || resolved.length === 0 || saving || uploading) return;
+    if (composed === null || saving || uploading) return;
     setSaving(true);
     setError(null);
 
@@ -289,9 +289,7 @@ export function Composer({ onAdded }: { onAdded: () => void }) {
                 </span>
               ))}
             </p>
-          ) : (
-            <p className="composer-hint">{s.composerBar.needsTag}</p>
-          )}
+          ) : null}
 
           {composed.unread.length > 0 ? (
             <p className="composer-hint">

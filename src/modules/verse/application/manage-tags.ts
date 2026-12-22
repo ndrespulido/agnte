@@ -1,6 +1,6 @@
 import { type Clock, type DomainError, type Result, err, ok } from '@/shared/kernel';
 import { parseShortcut, parseTagName, type Tag } from '../domain/tag';
-import type { TagRepository, VerseRepository } from '../domain/ports';
+import type { TagRepository } from '../domain/ports';
 import {
   tagAlreadyExists,
   tagNotFound,
@@ -9,12 +9,9 @@ import {
   visibilityInvalid,
 } from '../domain/errors';
 import { isVisibility } from '../domain/visibility';
-import { DomainError as DomainErrorClass } from '@/shared/kernel';
-import { VerseErrorCode } from '../domain/errors';
 
 export interface TagDeps {
   tags: TagRepository;
-  verses: VerseRepository;
   clock: Clock;
 }
 
@@ -105,33 +102,17 @@ export interface DeleteTagInput {
 }
 
 /**
- * Deleting a tag, refusing when it would strip a verse's last tag.
+ * Deleting a tag. The verses that carried it stay, without it.
  *
- * This is the rule the database cannot enforce (a CHECK cannot see another
- * table), and `ON DELETE CASCADE` on the join is perfectly willing to leave a
- * verse with none. The count is reported so the answer is actionable: "3 verses
- * have only this tag" tells the user what to fix, where "cannot delete" does
- * not.
+ * A verse left with no tags at all resolves to private (domain/visibility.ts),
+ * so taking a tag away from one can only ever close it.
  */
 export async function deleteTag(
   input: DeleteTagInput,
-  deps: Pick<TagDeps, 'tags' | 'verses'>,
+  deps: Pick<TagDeps, 'tags'>,
 ): Promise<Result<null, DomainError>> {
   const existing = await deps.tags.findById(input.tagId);
   if (!existing || existing.ownerId !== input.ownerId) return err(tagNotFound());
-
-  const orphaned = await deps.verses.countVersesOnlyTaggedWith(input.tagId);
-  if (orphaned > 0) {
-    return err(
-      new DomainErrorClass(
-        VerseErrorCode.NoTags,
-        orphaned === 1
-          ? 'One verse has only this tag. Give it another tag first, or delete it.'
-          : `${orphaned} verses have only this tag. Give them another tag first, or delete them.`,
-        { details: { orphaned } },
-      ),
-    );
-  }
 
   const deleted = await deps.tags.delete(input.tagId, input.expectedVersion);
   if (!deleted) {

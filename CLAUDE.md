@@ -43,9 +43,10 @@ and domain logic; don't feel bound to its structure.
 `eventStart`/`eventEnd` (a moment or a range, freely in the past or future),
 `deepTimeYears` (for prehistoric/historical entries outside calendar range —
 see below), optional `location`, `rating` 0–10, `xp` free text, dynamic
-`properties` (schema-free key/value), media attachments, and one or more tags.
+`properties` (schema-free key/value), media attachments, and any number of tags —
+including none, in which case it is private. What it cannot be is blank.
 
-A Verse can be **minimal**: media + a tag + a location, with nothing else. This
+A Verse can be **minimal**: a photo, or a place, or a line of text, with nothing else. This
 is a deliberate design rule, not an edge case.
 
 **Tag** — the single grouping primitive, written with a leading dot:
@@ -239,9 +240,11 @@ Asked for after the current build, captured in `docs/architecture.md` §11 with
 what each one collides with. Not scheduled, not designed:
 
 1. Key/value extraction from images (dates, reservation number, seat).
+   **Built** for flights and hotels: architecture §13.
 2. Cropping images.
 3. Periods of time whose contents inherit the period's tags.
-4. A default location for a period — "I lived in Lisbon from March".
+4. A default location for a period — "I lived in Lisbon from March". **Built:**
+   `verse.stay`, architecture §13.
 5. Tag visualisation, on the dashboard and the timeline.
 
 Two of these need a decision before any code: a second **metered** dependency

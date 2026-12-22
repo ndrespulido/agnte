@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@agnte/core": "*",
+    "@anthropic-ai/sdk": "1.18.0",
     "@aws-sdk/client-s3": "^3.1127.0",
     "@aws-sdk/s3-request-presigner": "^3.1128.0",
     "@google-cloud/tasks": "^7.1.0",

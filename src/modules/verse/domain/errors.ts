@@ -30,7 +30,9 @@ export const VerseErrorCode = {
   XpTooLong: 'verse.xp_too_long',
   LocationInvalid: 'verse.location_invalid',
   TypedTextTooLong: 'verse.typed_text_too_long',
-  NoTags: 'verse.no_tags',
+  Empty: 'verse.empty',
+  StayInvalid: 'verse.stay_invalid',
+  StayNotFound: 'verse.stay_not_found',
   VersionConflict: 'verse.version_conflict',
   Forbidden: 'verse.forbidden',
   CursorInvalid: 'verse.cursor_invalid',
@@ -197,8 +199,14 @@ export const typedTextTooLong = (maximum: number): DomainError =>
 export const locationInvalid = (reason: string): DomainError =>
   new DomainError(VerseErrorCode.LocationInvalid, `Location is not valid: ${reason}.`);
 
-export const noTags = (): DomainError =>
-  new DomainError(VerseErrorCode.NoTags, 'A verse needs at least one tag.');
+export const stayInvalid = (reason: string): DomainError =>
+  new DomainError(VerseErrorCode.StayInvalid, `That stay is not valid: ${reason}.`);
+
+export const stayNotFound = (): DomainError =>
+  new DomainError(VerseErrorCode.StayNotFound, 'That stay no longer exists.');
+
+export const verseEmpty = (): DomainError =>
+  new DomainError(VerseErrorCode.Empty, 'A verse needs something in it.');
 
 /**
  * Carries the current server state, because the client's next move is to merge

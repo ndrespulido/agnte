@@ -161,7 +161,23 @@ function placeFilter(place: string | null | undefined): Prisma.Sql {
   const wanted = place?.trim();
   if (!wanted) return Prisma.sql`TRUE`;
   const pattern = `%${wanted.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-  return Prisma.sql`unaccent(coalesce(v.location, '')) ILIKE unaccent(${pattern})`;
+  /*
+   * A verse with no place of its own is wherever its owner was that day: the
+   * same rule as `stayOn` in @agnte/core, in SQL. The day is the stored
+   * instant's in UTC, so a late-evening moment can fall on its neighbour.
+   */
+  return Prisma.sql`unaccent(coalesce(
+    v.location,
+    (SELECT CASE WHEN st.end_day IS NULL
+                   OR st.end_day >= (v.event_start AT TIME ZONE 'UTC')::date
+                 THEN st.place END
+       FROM verse.stay st
+      WHERE st.owner_id = v.owner_id
+        AND st.start_day <= (v.event_start AT TIME ZONE 'UTC')::date
+      ORDER BY st.start_day DESC, st.id DESC
+      LIMIT 1),
+    ''
+  )) ILIKE unaccent(${pattern})`;
 }
 
 /** TRUE with no bounds, so the caller can always interpolate it. */
@@ -568,28 +584,6 @@ export class PrismaVerseRepository
       ORDER BY vt.position, t.id
     `;
     return rows.map(toTag);
-  }
-
-  /**
-   * Verses whose *only* tag is this one.
-   *
-   * `HAVING count(*) = 1` on the join rows for the verse, restricted to verses
-   * carrying this tag. Counting the tag's own verses and subtracting would be
-   * wrong: a verse with three tags including this one survives the delete.
-   */
-  async countVersesOnlyTaggedWith(tagId: string): Promise<number> {
-    const rows = await requireDatabase().$queryRaw<{ count: bigint }[]>`
-      SELECT count(*)::bigint AS count FROM (
-        SELECT vt.verse_id
-        FROM verse.verse_tag vt
-        WHERE vt.verse_id IN (
-          SELECT verse_id FROM verse.verse_tag WHERE tag_id = ${tagId}::uuid
-        )
-        GROUP BY vt.verse_id
-        HAVING count(*) = 1
-      ) AS orphaned
-    `;
-    return Number(rows[0]?.count ?? 0);
   }
 
   /**
