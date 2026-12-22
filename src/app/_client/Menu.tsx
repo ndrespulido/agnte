@@ -21,6 +21,7 @@ import { useStrings } from './locale';
  */
 export function Menu({
   onTags,
+  onPlaces,
   onReminders,
   onPassword,
   onYourData,
@@ -28,6 +29,7 @@ export function Menu({
   onClose,
 }: {
   onTags: () => void;
+  onPlaces: () => void;
   onReminders: () => void;
   onPassword: () => void;
   onYourData: () => void;
@@ -57,6 +59,11 @@ export function Menu({
           <li>
             <button type="button" className="menu-row" onClick={onTags}>
               {s.menu.tags}
+            </button>
+          </li>
+          <li>
+            <button type="button" className="menu-row" onClick={onPlaces}>
+              {s.menu.places}
             </button>
           </li>
           <li>

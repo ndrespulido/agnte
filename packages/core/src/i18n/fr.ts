@@ -110,6 +110,9 @@ export const fr: Strings = {
     'identity.oauth_state_invalid': 'Cette connexion Google a expiré. Recommencez.',
     unauthenticated: 'Votre session a pris fin. Reconnectez-vous.',
     rate_limited: 'Trop de requêtes. Réessayez dans un instant.',
+    'verse.stay_invalid':
+      'Ce lieu n’est pas valide. Il lui faut un nom, un jour de début et une fin qui ne le précède pas.',
+    'verse.stay_not_found': 'Ce lieu n’existe plus.',
     'verse.empty':
       'Écrivez quelque chose, ou ajoutez une photo, un lieu ou une étiquette.',
     'verse.not_found': 'Ce verset n’existe plus.',
@@ -223,9 +226,27 @@ export const fr: Strings = {
       'Cette page a besoin du lien reçu par e-mail. Demandez-en un nouveau si celui-ci est ancien — ils expirent.',
   },
 
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: 'Lieux',
+    explain: 'Où vous étiez, et quand. Le dernier lieu vaut jusqu’au début du suivant.',
+    add: 'Ajouter un lieu',
+    place: 'Lieu',
+    from: 'Du',
+    to: 'Au',
+    endHint: 'Laissez la fin vide si vous y êtes encore, ou si vous ne savez pas.',
+    unknown: 'Inconnu',
+    since: (day: string) => `depuis le ${day}`,
+    couldNotLoad: 'Impossible de charger vos lieux.',
+    couldNotSave: 'Impossible d’enregistrer ce lieu.',
+    stayHere: 'Je reste ici à partir de ce jour',
+    stayHereHint: 'Sinon, le lieu ne vaut que pour ce verset.',
+  },
+
   menu: {
     label: 'Menu',
     tags: 'Étiquettes',
+    places: 'Lieux',
     reminders: 'Rappels',
     password: 'Mot de passe',
     yourData: 'Vos données',

@@ -242,7 +242,8 @@ what each one collides with. Not scheduled, not designed:
 1. Key/value extraction from images (dates, reservation number, seat).
 2. Cropping images.
 3. Periods of time whose contents inherit the period's tags.
-4. A default location for a period — "I lived in Lisbon from March".
+4. A default location for a period — "I lived in Lisbon from March". **Built:**
+   `verse.stay`, architecture §13.
 5. Tag visualisation, on the dashboard and the timeline.
 
 Two of these need a decision before any code: a second **metered** dependency

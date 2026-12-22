@@ -130,6 +130,7 @@ export async function buildExport(exportId: string, now: Date): Promise<boolean>
       verses: verse.verses,
       tags: verse.tags,
       shares: verse.shares,
+      stays: verse.stays,
       media,
       reminders: notifications.reminders,
       notificationPreferences: notifications.preferences,

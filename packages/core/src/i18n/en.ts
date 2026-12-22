@@ -109,6 +109,9 @@ export const en = {
     'identity.oauth_state_invalid': 'That Google sign-in expired. Start again.',
     unauthenticated: 'Your session has ended. Sign in again.',
     rate_limited: 'Too many requests. Try again shortly.',
+    'verse.stay_invalid':
+      'That place is not valid. It needs a name, a start day, and an end that is not before it.',
+    'verse.stay_not_found': 'That place no longer exists.',
     'verse.empty': 'Write something, or add a photo, a place or a tag.',
     'verse.not_found': 'That verse no longer exists.',
     'verse.forbidden': 'You cannot change that.',
@@ -218,9 +221,27 @@ export const en = {
       'This page needs the link from the email. Ask for a fresh one if that link is old — they expire.',
   },
 
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: 'Places',
+    explain: 'Where you were, and when. The last place holds until the next one starts.',
+    add: 'Add a place',
+    place: 'Place',
+    from: 'From',
+    to: 'To',
+    endHint: 'Leave the end empty if you are still there, or do not know yet.',
+    unknown: 'Unknown',
+    since: (day: string) => `since ${day}`,
+    couldNotLoad: 'Could not load your places.',
+    couldNotSave: 'Could not save that place.',
+    stayHere: 'I am staying here from this day',
+    stayHereHint: 'Otherwise the place is only for this verse.',
+  },
+
   menu: {
     label: 'Menu',
     tags: 'Tags',
+    places: 'Places',
     reminders: 'Reminders',
     password: 'Password',
     yourData: 'Your data',

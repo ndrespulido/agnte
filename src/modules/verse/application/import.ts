@@ -18,6 +18,8 @@ import {
 import { isVisibility, type Visibility } from '../domain/visibility';
 import { parseTagName } from '../domain/tag';
 import type { TagRepository, VerseRepository } from '../domain/ports';
+import { PrismaStayRepository } from '../infrastructure/prisma-stay-repository';
+import { createStay, type StayRepository } from '../domain/stay';
 import { PrismaTagRepository } from '../infrastructure/prisma-tag-repository';
 import { PrismaVerseRepository } from '../infrastructure/prisma-verse-repository';
 
@@ -64,9 +66,17 @@ export interface ImportedVerse {
   readonly tag_ids?: unknown;
 }
 
+export interface ImportedStay {
+  readonly id?: unknown;
+  readonly place?: unknown;
+  readonly start_day?: unknown;
+  readonly end_day?: unknown;
+}
+
 export interface ImportSummary {
   readonly tags: number;
   readonly verses: number;
+  readonly stays: number;
   /** Rows already present, matched by id. Re-running an import is a no-op. */
   readonly skipped: number;
   /** Rows the domain refused, with the reason. Never silently dropped. */
@@ -88,6 +98,7 @@ export interface ImportDeps {
   readonly verses: VerseRepository;
   readonly tags: TagRepository;
   readonly clock: Clock;
+  stays: Pick<StayRepository, 'findById' | 'create'>;
 }
 
 const badDocument = (detail: string) => new DomainError('verse.invalid_import', detail);
@@ -172,7 +183,7 @@ function readVisibility(value: unknown): Result<Visibility | null, DomainError> 
  */
 export async function importVerses(
   ownerId: string,
-  document: { tags?: unknown; verses?: unknown },
+  document: { tags?: unknown; verses?: unknown; stays?: unknown },
   deps: ImportDeps,
 ): Promise<Result<ImportSummary, DomainError>> {
   const tagRows = Array.isArray(document.tags) ? (document.tags as ImportedTag[]) : [];
@@ -180,11 +191,15 @@ export async function importVerses(
     ? (document.verses as ImportedVerse[])
     : [];
 
-  if (tagRows.length === 0 && verseRows.length === 0) {
+  const stayRows = Array.isArray(document.stays)
+    ? (document.stays as ImportedStay[])
+    : [];
+
+  if (tagRows.length === 0 && verseRows.length === 0 && stayRows.length === 0) {
     return err(badDocument('That document has no tags and no verses in it.'));
   }
 
-  if (tagRows.length > MAX_ROWS || verseRows.length > MAX_ROWS) {
+  if ([tagRows, verseRows, stayRows].some((rows) => rows.length > MAX_ROWS)) {
     return err(
       badDocument(
         `That document is too large to import in one request (limit ${MAX_ROWS} ` +
@@ -420,7 +435,37 @@ export async function importVerses(
     verseCount += 1;
   }
 
-  return ok({ tags: tagCount, verses: verseCount, skipped, rejected });
+  let stayCount = 0;
+  for (const row of stayRows) {
+    const sourceId = asString(row.id);
+    const local = await localIdFor(ownerId, sourceId, (id) => deps.stays.findById(id));
+    if (local.existing) {
+      skipped += 1;
+      continue;
+    }
+    const stay = createStay({
+      id: local.id,
+      ownerId,
+      place: asString(row.place) ?? '',
+      startDay: asString(row.start_day) ?? '',
+      endDay: asString(row.end_day),
+      clock: deps.clock,
+    });
+    if (!stay.ok) {
+      rejected.push({ what: `stay ${sourceId ?? '(no id)'}`, why: stay.error.message });
+      continue;
+    }
+    if (await deps.stays.create(stay.value)) stayCount += 1;
+    else skipped += 1;
+  }
+
+  return ok({
+    tags: tagCount,
+    verses: verseCount,
+    stays: stayCount,
+    skipped,
+    rejected,
+  });
 }
 
 /**
@@ -435,12 +480,13 @@ export async function importVerses(
  */
 export function importForUser(
   ownerId: string,
-  document: { tags?: unknown; verses?: unknown },
+  document: { tags?: unknown; verses?: unknown; stays?: unknown },
   clock: Clock,
 ): Promise<Result<ImportSummary, DomainError>> {
   return importVerses(ownerId, document, {
     verses: new PrismaVerseRepository(),
     tags: new PrismaTagRepository(),
+    stays: new PrismaStayRepository(),
     clock,
   });
 }

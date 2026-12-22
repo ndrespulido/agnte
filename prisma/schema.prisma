@@ -480,6 +480,29 @@ model Verse {
   @@schema("verse")
 }
 
+/// Where a person was, from one day to another (architecture.md §13). Its own
+/// table rather than a Verse with a range: a Verse cannot say "still there",
+/// and a stay is a fact about the person rather than something that happened.
+model Stay {
+  id      String @id @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+
+  place String
+
+  startDay DateTime  @map("start_day") @db.Date
+  /// Null: nobody has said. It lasts until the next stay starts.
+  endDay   DateTime? @map("end_day") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  version Int @default(0)
+
+  @@index([ownerId, startDay, id])
+  @@map("stay")
+  @@schema("verse")
+}
+
 /// Which verses carry which tags. Both sides live in the `verse` schema, so
 /// unlike ownership these really are foreign keys.
 model VerseTag {

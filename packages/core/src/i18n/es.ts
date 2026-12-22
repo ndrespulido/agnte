@@ -108,6 +108,9 @@ export const es: Strings = {
       'Ese inicio de sesión con Google caducó. Empieza de nuevo.',
     unauthenticated: 'Tu sesión ha terminado. Inicia sesión de nuevo.',
     rate_limited: 'Demasiadas solicitudes. Inténtalo de nuevo en un momento.',
+    'verse.stay_invalid':
+      'Ese lugar no es válido. Necesita un nombre, un día de inicio y un final que no sea anterior.',
+    'verse.stay_not_found': 'Ese lugar ya no existe.',
     'verse.empty': 'Escribe algo, o añade una foto, un lugar o una etiqueta.',
     'verse.not_found': 'Ese verso ya no existe.',
     'verse.forbidden': 'No puedes cambiar eso.',
@@ -222,9 +225,28 @@ export const es: Strings = {
       'Esta página necesita el enlace del correo. Pide uno nuevo si el enlace es antiguo — caducan.',
   },
 
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: 'Lugares',
+    explain:
+      'Dónde estabas y cuándo. El último lugar vale hasta que empieza el siguiente.',
+    add: 'Añadir un lugar',
+    place: 'Lugar',
+    from: 'Desde',
+    to: 'Hasta',
+    endHint: 'Deja el final vacío si sigues allí o aún no lo sabes.',
+    unknown: 'Desconocido',
+    since: (day: string) => `desde el ${day}`,
+    couldNotLoad: 'No se pudieron cargar tus lugares.',
+    couldNotSave: 'No se pudo guardar ese lugar.',
+    stayHere: 'Me quedo aquí desde este día',
+    stayHereHint: 'Si no, el lugar es solo para este verso.',
+  },
+
   menu: {
     label: 'Menú',
     tags: 'Etiquetas',
+    places: 'Lugares',
     reminders: 'Recordatorios',
     password: 'Contraseña',
     yourData: 'Tus datos',

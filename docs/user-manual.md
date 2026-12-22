@@ -15,8 +15,8 @@ fragment of something that happened, is happening, or will happen. You can put
 a verse in the past, today, or the future.
 
 A verse can be as small as a photo and a tag, or as full as a trip with dates,
-a place, a rating, notes and attachments. Nothing about a verse is required
-except one thing: **a tag**.
+a place, a rating, notes and attachments. Nothing in particular is required; a
+verse only has to have *something* in it.
 
 | Word | Meaning |
 |---|---|
@@ -161,8 +161,8 @@ Two limits to know:
 - A **time such as `10:30`** and **links such as `https://…`** are not
   mistaken for keys.
 
-### A verse needs a tag
-Text with no `.tag` cannot be sent — the card says so. Tags that do not exist
+### Tags are optional
+A verse with no tag is saved and is **private**. Tags that do not exist
 yet are created when you send, and marked **new** on the card. If you have
 given a tag a shortcut, typing the shortcut files it under that tag.
 
@@ -328,6 +328,26 @@ While filtering, "Before your own record" is hidden.
 
 ---
 
+## Places over time
+
+**Menu → Places** records where you were and when: living in Paris since 2017, a
+week in Olinda. Each day on the timeline then shows its place beside the date,
+and the day you moved shows both: *Recife → Fortaleza*.
+
+- **The last place holds until the next one starts.** Leave the end empty if you
+  are still there; adding the next place closes it for you.
+- **If a place ended and nothing follows, the place is unknown.** Agnte does not
+  assume you went home.
+- **Tap a place to change or delete it.** Everything in that period follows.
+- **A place on a verse is only for that verse** — a dinner in Lyon does not move
+  you to Lyon. To move, tick **I am staying here from this day** under the place
+  in the form.
+- **Searching by place** also finds verses with no place of their own, by where
+  you were that day.
+- **Nobody else ever sees these**, not even on a verse you share.
+
+Adding and changing places needs a connection.
+
 ## 9. Reminders and notifications
 
 Open **Menu → Reminders**.
@@ -430,8 +450,7 @@ destroy another's record.
 
 | Problem | What to try |
 |---|---|
-| The send button is grey | The card tells you why: usually **no tag**, or an attachment is still uploading. |
-| "Add a tag to save this" | Add `.something` to the text. |
+| The send button is grey | The bar is empty, or an attachment is still uploading. |
 | My text turned into details I did not expect | Look at the card. A leading `Note:` or any `word:` becomes a detail. Remove the colon or reword. |
 | `rating: 11` or a strange date was not read | The card lists it under *Not understood, kept as written*. Ratings are 0–10; dates must be real. |
 | "That kind of file cannot be added" | The type is not on the allowed list in [section 6](#6-photos-voice-notes-video-and-files). |
@@ -460,7 +479,8 @@ Honest list of things you may expect and will not find:
   The tags exist; the pre-filled fields do not appear in the form.
 - **Reply-to-edit** (answering a verse to change it).
 - **Cropping photos.**
-- **Periods of time** whose contents inherit the period's tags or place.
+- **Periods of time** whose contents inherit the period's *tags*. (Places over
+  time do exist: see below.)
 - **Searching by distance or "near here".** Place is text.
 - **Native iPhone and Android apps.** Today it is a web app you install to your
   home screen.

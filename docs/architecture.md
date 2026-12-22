@@ -1611,3 +1611,46 @@ Each step is one deliverable ending in a merged pull request.
 Not addressed here and still open: live updates across devices (a chat implies
 them; nothing provides them today), the `contribute` permission (§10), and the
 v1 converter, which is still blocked on v1's schema.
+
+---
+
+## 13. Places over time
+
+"I live in Paris since February 2017; Recife from the 18th; Olinda from the 5th
+to the 11th." Built 2026-12; it answers §11.4 and changes what §11.3 assumed.
+
+**A table, `verse.stay`, not a Verse with a range.** §11.3 argued a period needs
+no table because a Verse already has a start and an end. It cannot say "still
+there" — a null end already means a moment — and a stay is a fact about the
+person rather than something that happened. It is not the Timeline entity §1
+rejects either: it contains nothing.
+
+**The rule is the last place known** (`stays.ts` in `@agnte/core`). One place at
+a time; arriving ends the one before; a stay that ended with nothing after it
+leaves a gap, and the gap is *unknown*, never the previous home. An end implied
+by the next stay is worked out on read and never stored, so moving one moves its
+neighbour. Days, not instants: a stay must not shift with the reader's zone.
+
+**Inherited, never copied.** §11.3's first question — read time or write time —
+is read time. A verse's own `location` always wins and stays null when it is
+empty, so "typed" and "inherited" cannot be confused.
+
+**Visibility (§11.3's blocker) does not arise**, because a stay reaches no one:
+no share, no visibility, and nothing in a verse's response comes from one. Where
+someone is says when their home is empty. The place filter does look at stays,
+on the owner's own timeline only.
+
+**A verse's place is one event, not a move.** Ending "Paris" because of a dinner
+in Lyon would be wrong far more often than right, so a move is an explicit
+choice on the form.
+
+Known limits: stays are written straight to the server, not through the outbox;
+the filter's day is the stored instant's in UTC; and place is still text.
+
+**Next, in order:** `.flight` and `.hotel` verses proposing stays (an arrival
+starts one, the next departure ends it, a layover does not count); then reading
+them off a screenshot, on request only, under §12.5's rules. Times on a booking
+are each airport's local time, which has to be settled there.
+
+**Tags became optional in the same change.** A verse needs something in it, not
+a tag in particular. With none it is private, which the resolver already did.

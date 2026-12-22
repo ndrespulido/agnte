@@ -113,6 +113,8 @@ export const zh: Strings = {
     'identity.oauth_state_invalid': 'Google 登录已过期。请重新开始。',
     unauthenticated: '会话已结束。请重新登录。',
     rate_limited: '请求过于频繁。请稍后再试。',
+    'verse.stay_invalid': '该地点无效。需要名称、开始日期，且结束日期不能早于开始日期。',
+    'verse.stay_not_found': '该地点已不存在。',
     'verse.empty': '写点什么，或添加照片、地点或标签。',
     'verse.not_found': '这条记录已不存在。',
     'verse.forbidden': '你无权修改此内容。',
@@ -215,9 +217,27 @@ export const zh: Strings = {
       '这个页面需要邮件里的链接。如果链接已经有些时候了，请重新申请一个——它们会过期。',
   },
 
+  /** Where the person was over time, and the screen that edits it. */
+  places: {
+    heading: '地点',
+    explain: '你在哪里、什么时候。最后一个地点一直有效，直到下一个开始。',
+    add: '添加地点',
+    place: '地点',
+    from: '从',
+    to: '到',
+    endHint: '如果仍在那里或尚不确定，结束日期可留空。',
+    unknown: '未知',
+    since: (day: string) => `自 ${day}`,
+    couldNotLoad: '无法加载你的地点。',
+    couldNotSave: '无法保存该地点。',
+    stayHere: '从这一天起我住在这里',
+    stayHereHint: '否则该地点仅用于这条记录。',
+  },
+
   menu: {
     label: '菜单',
     tags: '标签',
+    places: '地点',
     reminders: '提醒',
     password: '密码',
     yourData: '你的数据',

@@ -15,6 +15,13 @@ export { handleSearch } from './api/search-routes';
 
 export { handleTagDashboard } from './api/dashboard-routes';
 
+export {
+  handleCreateStay,
+  handleDeleteStay,
+  handleListStays,
+  handleUpdateStay,
+} from './api/stay-routes';
+
 export { purgeForUser } from './application/purge';
 export { exportForUser } from './application/export';
 export { importForUser } from './application/import';

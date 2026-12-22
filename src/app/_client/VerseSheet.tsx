@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
+  createStay,
   createTag,
   createVerse,
   fetchPlaces,
@@ -18,10 +19,12 @@ import {
   fromDateAndTime,
   placementOf,
   splitTagNames,
+  stayOn,
   toDateInput,
   toTimeInput,
 } from '@agnte/core';
 import { Icon } from './Icon';
+import { refreshStays, useStays } from './stay-store';
 import {
   contentTypeOf,
   kindOfFile,
@@ -155,6 +158,9 @@ export function VerseSheet({
     initial ? initial.media.filter(isImage).map(asPicked) : [],
   );
 
+  /** The place is where they are from now on, not only where this happened. */
+  const [staying, setStaying] = useState(false);
+  const stays = useStays();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -499,6 +505,20 @@ export function VerseSheet({
         mediaIds,
       };
 
+      if (staying && fields.location !== null) {
+        // Before the verse: this can be refused, and then nothing is saved.
+        const from = startDate || toDateInput(new Date().toISOString(), 'minute');
+        const here = stayOn(stays, from);
+        if (here?.place !== fields.location || here.endDay !== null) {
+          await createStay({
+            place: fields.location,
+            startDay: from,
+            endDay: endDate || null,
+          });
+          await refreshStays().catch(() => undefined);
+        }
+      }
+
       if (initial) {
         await updateVerse(initial.id, { ...fields, expectedVersion: initial.version });
       } else {
@@ -713,7 +733,24 @@ export function VerseSheet({
           />
         </label>
 
-        <LocationField value={location} onChange={setLocation} />
+        <div className="where-field">
+          <LocationField value={location} onChange={setLocation} />
+          {/* A restaurant is not a move. Only an explicit yes turns the place
+              of one verse into the place of every day after it. */}
+          {location.trim() !== '' ? (
+            <label className="stay-here">
+              <input
+                type="checkbox"
+                checked={staying}
+                onChange={(event) => setStaying(event.target.checked)}
+              />
+              <span>
+                {s.places.stayHere}
+                <small>{s.places.stayHereHint}</small>
+              </span>
+            </label>
+          ) : null}
+        </div>
 
         <fieldset className="field">
           <legend className="visually-hidden">{s.verse.when}</legend>

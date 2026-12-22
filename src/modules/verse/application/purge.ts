@@ -24,6 +24,7 @@ export async function purgeForUser(userId: string): Promise<{
   verses: number;
   tags: number;
   shares: number;
+  stays: number;
 }> {
   const db = getDatabase();
   if (!db) throw new Error('verse requires a database; DATABASE_URL is not set');
@@ -37,5 +38,8 @@ export async function purgeForUser(userId: string): Promise<{
   const tags =
     await db.$executeRaw`DELETE FROM verse.tag WHERE owner_id = ${userId}::uuid`;
 
-  return { verses, tags, shares };
+  const stays =
+    await db.$executeRaw`DELETE FROM verse.stay WHERE owner_id = ${userId}::uuid`;
+
+  return { verses, tags, shares, stays };
 }
