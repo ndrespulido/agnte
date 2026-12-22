@@ -334,13 +334,18 @@ protection is architectural:
    to a hard stop as exists on any cloud, and a real GCP advantage. It's
    destructive (everything stops) — correct for a last resort. Set it at a
    number you'd genuinely be unhappy to pay.
-4. **Budget alerts** at €5 / €20 / €50 by email, well below the kill switch.
+4. **Budget alerts** at €10 / €25 / €50 by email, below the kill switch at €100
+   (raised from €5 / €20 / €50 and €30 on 2026-11-22 — the free database plan
+   was the binding limit, not the cloud bill).
 5. **Artifact Registry cleanup policy** — container images accumulate silently
    and are one of the few things that cost money while idle. Keep the last 10.
 6. **Cloudflare in front** of everything.
 
-Realistic idle cost: **€0/month.** With you as sole active user: **under
-€5/month.**
+Realistic idle cost: **€0/month.** With you as sole active user on the free
+plans: **under €5/month**, which is where the free database plan's 100
+compute-hours stopped being enough. The ceiling is **€100/month**; the
+Google Cloud budget counts Google Cloud only, so each other paid service gets
+its own limit.
 
 ---
 

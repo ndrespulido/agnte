@@ -130,7 +130,14 @@ No cloud has a true hard spending cap; budgets are only notifications. So:
 `--max-instances=3` on Cloud Run, **never create a NAT Gateway or load
 balancer**, an Artifact Registry cleanup policy, Cloudflare in front, and a
 Budget → Pub/Sub → Cloud Function kill switch that disables project billing.
-Target: €0 idle, under €5/month in use.
+Target: €0 idle. **Ceiling: €100/month** across everything that bills — raised
+from €5 on 2026-11-22, after the free database plan ran out of compute hours
+and took sign-in down (see `docs/operations.md`, "When the database says it
+exceeded its quota"). Alerts at €10 / €25 / €50 / €100; the kill switch acts at
+100% of the Google Cloud budget. That budget counts Google Cloud only, so every
+other paid service (Neon, Cloudflare, Resend, the metered APIs) needs its own
+spending limit set in its own console. The structural rules above — instance
+cap, no NAT, no load balancer — do not relax with the budget.
 
 ### Patterns to hold to
 Clean code is an explicit goal of this project — favour the instructive choice

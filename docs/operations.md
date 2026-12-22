@@ -373,6 +373,42 @@ The access token audience is also scoped per environment
 even if the two secrets were ever pointed at the same value again. Production
 keeps the bare `agnte-api`, so tokens already issued stay valid.
 
+### When the database says it exceeded its quota
+
+**Symptom.** Sign-in (Google *and* password) fails, the timeline will not load,
+and `/v1/health` reports `database: failed` with `Code: 53000 … exceeded the
+quota`. Nothing is lost: Neon suspends compute and keeps the data. Backups go
+stale meanwhile because the backup job cannot connect.
+
+**Cause, 2026-11-22.** The free plan's 100 compute-hours ran out. Neon
+suspends compute after 5 idle minutes, so a job firing every five minutes
+(`agnte-notifications-tick`) keeps it on around the clock — about 180 hours a
+month.
+
+**Fix.**
+1. Delete the cron: `gcloud scheduler jobs delete agnte-notifications-tick
+   --location=<region>`. Per-reminder wake-ups replace it (§8.4).
+2. Restore service: upgrade the Neon plan, or wait for the monthly reset.
+3. Set Neon's own spending limit (its console), because the Google Cloud
+   budget does not count it.
+4. Once `/v1/health` is green, trigger the backup job and confirm `backups`
+   leaves `stale`.
+
+### Raising the Google Cloud budget
+
+`infra/bootstrap-gcp.sh` leaves an existing budget alone, so change it directly:
+
+```bash
+gcloud billing budgets list --billing-account=<ACCOUNT_ID>      # note the budget id
+gcloud billing budgets update <BUDGET_ID> --billing-account=<ACCOUNT_ID> \
+  --budget-amount=100EUR
+```
+
+The alert thresholds (10 / 25 / 50 / 100%) are set the same way
+(`gcloud billing budgets update --help` lists the threshold-rule flags for your
+gcloud version), or in the console under Billing → Budgets & alerts. The kill
+switch follows the new amount by itself.
+
 ### Free plan limits that shape the pipeline
 
 - **10 branches per project.** Branch-per-PR runs into this, so teardown on PR
@@ -1418,8 +1454,10 @@ In order of how much they matter:
    off entirely.
 3. **Artifact Registry cleanup policy.** Images are one of the few things that
    cost money while the project is idle.
-4. **Budget alerts** at roughly €5 / €10 / €20.
-5. **The kill switch** at €30 (task 0.6).
+4. **Budget alerts** at €10 / €25 / €50 / €100.
+5. **The kill switch** at €100, the budget amount (task 0.6). It reads
+   `budgetAmount` from each notification, so changing the budget moves it with
+   no redeploy.
 
 ### Why the kill switch is last on that list
 
